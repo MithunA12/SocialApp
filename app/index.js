@@ -8,15 +8,15 @@ const Stack = createNativeStackNavigator();
 
 export default function Index() {
   return (
-    <Stack.Navigator initialRouteName='Home'>
-      <Stack.Screen
-        name="Home"
-        component={HomeScreen}
-        options={{ title: 'Home Screen' }} />
+    <Stack.Navigator initialRouteName='Login'>
       <Stack.Screen
         name="Login"
         component={LoginScreen}
         options={{ title: 'Login Screen' }} />
+      <Stack.Screen
+        name="Home"
+        component={HomeScreen}
+        options={{ title: 'Home Screen' }} />
 
     </Stack.Navigator>
   );
