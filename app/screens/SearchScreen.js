@@ -2,15 +2,13 @@ import { StyleSheet, Text, View, Button } from 'react-native'
 import React from 'react'
 
 
-export default function HomeScreen({ navigation }) {
+export default function SearchScreen({ navigation }) {
     // create a default color for background and text
     // then, check route vars to see if there is something passed in
     // if there is, then the background and text color will change
     return (
         <View style={styles.container}>
-            <Text style={styles.text}>Welcome!</Text>
-            <Button title='Colors' onPress={() => navigation.navigate('Login')} />
-            <Button title='Teams' onPress={() => navigation.navigate('Teams')} />
+            <Text style={styles.text}>Search will exist here</Text>
         </View>
     )
 }
@@ -23,7 +21,7 @@ const styles = StyleSheet.create({
     },
     text: {
         fontSize: 22,
-        color: 'blue',
+        color: 'black',
         alignSelf: 'center',
     }
 })

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View, TextInput, Button, Alert } from 'react-native';
 import { registerUser, loginUser } from '../firebase/config'; // Importing the authentication methods
 
-export default function Login({ navigation }) {
+export default function LoginScreen({ navigation }) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
@@ -10,7 +10,7 @@ export default function Login({ navigation }) {
         try {
             await registerUser(email, password);
             Alert.alert('Sign up successful!');
-            navigation.navigate("Home");
+            navigation.navigate("Main");
         } catch (error) {
             Alert.alert('Sign up failed!', error.message);
         }
@@ -20,7 +20,7 @@ export default function Login({ navigation }) {
         try {
             await loginUser(email, password);
             Alert.alert('Sign in successful!');
-            navigation.navigate("Home");
+            navigation.navigate("Main");
         } catch (error) {
             Alert.alert('Sign in failed!', error.message);
         }
