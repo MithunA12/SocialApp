@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View, TextInput, Button, Alert } from 'react-native';
 import { registerUser, loginUser } from '../firebase/config'; // Importing the authentication methods
+import IconTextButton from '../components/IconTextButton';
 
 export default function LoginScreen({ navigation }) {
     const [email, setEmail] = useState('');
@@ -48,8 +49,8 @@ export default function LoginScreen({ navigation }) {
                 borderRadius={7}
             />
             <View style={styles.buttonContainer}>
-                <Button title="Sign Up" onPress={handleSignUp} />
-                <Button title="Sign In" onPress={handleSignIn} />
+                <IconTextButton title="Sign Up" onPress={handleSignUp} name={"login"} size={30} color='white' backgroundColor={"black"} />
+                <IconTextButton title="Sign In" onPress={handleSignIn} name={"account-plus"} size={30} color='white' backgroundColor={"black"} />
             </View>
         </View>
     );

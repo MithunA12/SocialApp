@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, Button } from 'react-native'
 import React from 'react'
+import IconTextButton from '../components/IconTextButton.js';
 
 
 export default function ProfileScreen({ navigation }) {
