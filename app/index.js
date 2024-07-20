@@ -6,6 +6,7 @@ import HomeScreen from "./screens/HomeScreen";
 import LoginScreen from "./screens/LoginScreen"
 import ProfileScreen from "./screens/ProfileScreen";
 import SearchScreen from "./screens/SearchScreen";
+import CreatePostScreen from "./screens/CreatePostScreen";
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -16,6 +17,7 @@ function MainTabNavigator() {
       <Tab.Screen name='Home' component={HomeScreen} options={{ headerShown: false }} />
       <Tab.Screen name='Profile' component={ProfileScreen} options={{ headerShown: false }} />
       <Tab.Screen name='Search' component={SearchScreen} options={{ headerShown: false }} />
+      <Tab.Screen name='Create Post' component={CreatePostScreen} options={{ headerShown: false }} />
     </Tab.Navigator>
   );
 }
