@@ -1,17 +1,29 @@
 import React from 'react';
-import { StyleSheet, TouchableHighlight, Text, View } from 'react-native';
+import { StyleSheet, Text, View, Image } from 'react-native';
 import colors from '../config/colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
-function Post({ }) {
+function Post({ postImageSource = require('../assets/stock.jpg'), profileImageSource = require('../assets/anonymous_profile.webp'), name = "John Doe", caption = "No Caption Provided" }) {
     return (
         <View style={styles.outerContainer}>
             <View style={styles.identifierContainer}>
-                <View style={styles.profileArea}></View>
-                <Text style={styles.usernameText}>Mithun A</Text>
+                <View style={styles.profileArea}>
+                    <Image
+                        style={styles.profileImageStyle}
+                        source={profileImageSource}
+                        resizeMode="cover"
+                    />
+                </View>
+                <Text style={styles.usernameText}>{name}</Text>
             </View>
-            <View style={styles.innerContainer}></View>
-            <Text style={styles.captionText}>Blob</Text>
+            <View style={styles.innerContainer}>
+                <Image
+                    style={styles.postImageStyle}
+                    source={postImageSource}
+                    resizeMode="contain"
+                />
+            </View>
+            <Text style={styles.captionText}>{caption}</Text>
         </View>
     );
 }
@@ -32,6 +44,8 @@ const styles = StyleSheet.create({
         height: '60%',
         borderRadius: 10,
         marginBottom: 0,
+        justifyContent: 'center', // Centers the image vertically within the container
+        alignItems: 'center', // Centers the image horizontally within the container
     },
     identifierContainer: {
         flexDirection: 'row',
@@ -62,6 +76,15 @@ const styles = StyleSheet.create({
         width: '15%',
         borderRadius: 100,
         alignSelf: 'center'
+    },
+    postImageStyle: {
+        width: '100%',
+        height: '100%',
+    },
+    profileImageStyle: {
+        width: '100%',
+        height: '100%',
+        borderRadius: 100,
     },
 })
 

@@ -3,9 +3,6 @@ import React from 'react'
 
 
 export default function SearchScreen({ navigation }) {
-    // create a default color for background and text
-    // then, check route vars to see if there is something passed in
-    // if there is, then the background and text color will change
     return (
         <View style={styles.container}>
             <Text style={styles.text}>Search will exist here</Text>
