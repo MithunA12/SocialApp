@@ -7,13 +7,46 @@ import LoginScreen from "./screens/LoginScreen"
 import ProfileScreen from "./screens/ProfileScreen";
 import SearchScreen from "./screens/SearchScreen";
 import CreatePostScreen from "./screens/CreatePostScreen";
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
 function MainTabNavigator() {
   return (
-    <Tab.Navigator initialRouteName='Home'>
+    <Tab.Navigator
+      initialRouteName='Home'
+      screenOptions={({ route }) => ({
+        tabBarIcon: ({ focused, color, size }) => {
+          let iconName;
+          // this will specific which icon to use for each tab
+          // the outline is the 'empty' one for when its NOT selected
+          if (route.name === 'Home') {
+            iconName = focused
+              ? 'home'
+              : 'home-outline';
+          }
+          else if (route.name === 'Profile') {
+            iconName = focused
+              ? 'account-circle'
+              : 'account-circle-outline'
+          }
+          else if (route.name === 'Create Post') {
+            iconName = focused
+              ? 'plus-box'
+              : 'plus-box-outline'
+          }
+          else if (route.name === 'Search') {
+            iconName = focused
+              ? 'feature-search'
+              : 'feature-search-outline'
+          }
+          return <MaterialCommunityIcons name={iconName} size={26} color='black' />
+        },
+        tabBarActiveTintColor: 'blue',
+        tabBarInactiveTintColor: 'grey',
+      })}
+    >
       <Tab.Screen name='Home' component={HomeScreen} options={{ headerShown: false }} />
       <Tab.Screen name='Profile' component={ProfileScreen} options={{ headerShown: false }} />
       <Tab.Screen name='Search' component={SearchScreen} options={{ headerShown: false }} />
