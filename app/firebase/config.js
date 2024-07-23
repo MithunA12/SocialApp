@@ -1,6 +1,7 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, initializeAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, getReactNativePersistence } from "firebase/auth";
 import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
+import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // Your Firebase configuration
@@ -33,6 +34,9 @@ if (!getApps().length) {
 } else {
     auth = getAuth(app);
 }
+
+// Initialize Firebase Storage
+const storage = getStorage(app);
 
 // Function to fetch user document data based on UID
 const getUserDocumentData = async (uid) => {
@@ -75,13 +79,18 @@ const loginUser = async (email, password) => {
 // Function to add a user document to Firestore
 const addUserDocument = async (uid, userData) => {
     try {
+        // Check if userData contains the necessary fields
+        if (!userData.email) {
+            throw new Error("Missing email field in userData");
+        }
+
         // Set user document with UID as document ID
         const userDocRef = doc(db, "users", uid);
         await setDoc(userDocRef, {
             uid: uid,
             email: userData.email,
-            notify: userData.notify,
-            uri: userData.uri,
+            notify: userData.notify || false, // Default to false if notify is not provided
+            uri: userData.uri || '', // Default to empty string if uri is not provided
         });
     } catch (error) {
         console.error("Error adding document: ", error);
@@ -89,4 +98,32 @@ const addUserDocument = async (uid, userData) => {
     }
 };
 
-export { app, auth, db, registerUser, loginUser, getUserDocumentData };
+
+// Function to upload profile picture
+const uploadProfilePicture = async (uri, userId) => {
+    try {
+        const response = await fetch(uri);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch image from URI: ${response.statusText}`);
+        }
+        const blob = await response.blob();
+
+        const storageRef = ref(storage, `profilePictures/${userId}`);
+        await uploadBytes(storageRef, blob);
+
+        const downloadURL = await getDownloadURL(storageRef);
+        return downloadURL;
+    } catch (error) {
+        console.error('Error during uploadProfilePicture:', error);
+        if (error instanceof Error && error.code) {
+            console.error('Firebase error code:', error.code);
+            console.error('Firebase error message:', error.message);
+            console.error('Firebase error payload:', error.serverResponse);
+        } else {
+            console.error('Non-Firebase error:', error);
+        }
+        throw error;
+    }
+};
+
+export { app, auth, db, registerUser, loginUser, getUserDocumentData, addUserDocument, uploadProfilePicture };
