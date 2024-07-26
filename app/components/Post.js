@@ -1,9 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View, Image } from 'react-native';
-import colors from '../config/colors';
-import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Video } from 'expo-av';
 
-function Post({ postImageSource = require('../assets/stock.jpg'), profileImageSource = require('../assets/anonymous_profile.webp'), name = "John Doe", caption = "No Caption Provided" }) {
+function Post({ mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided" }) {
     return (
         <View style={styles.outerContainer}>
             <View style={styles.identifierContainer}>
@@ -17,11 +16,20 @@ function Post({ postImageSource = require('../assets/stock.jpg'), profileImageSo
                 <Text style={styles.usernameText}>{name}</Text>
             </View>
             <View style={styles.innerContainer}>
-                <Image
-                    style={styles.postImageStyle}
-                    source={postImageSource}
-                    resizeMode="contain"
-                />
+                {mediaType.includes('image') ? (
+                    <Image
+                        style={styles.postMediaStyle}
+                        source={{ uri: mediaUrl }}
+                        resizeMode="cover"
+                    />
+                ) : (
+                    <Video
+                        style={styles.postMediaStyle}
+                        source={{ uri: mediaUrl }}
+                        resizeMode="contain"
+                        useNativeControls
+                    />
+                )}
             </View>
             <Text style={styles.captionText}>{caption}</Text>
         </View>
@@ -77,7 +85,7 @@ const styles = StyleSheet.create({
         borderRadius: 100,
         alignSelf: 'center'
     },
-    postImageStyle: {
+    postMediaStyle: {
         width: '100%',
         height: '100%',
     },
@@ -86,6 +94,6 @@ const styles = StyleSheet.create({
         height: '100%',
         borderRadius: 100,
     },
-})
+});
 
 export default Post;

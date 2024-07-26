@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, initializeAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, getReactNativePersistence } from "firebase/auth";
-import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -98,7 +98,6 @@ const addUserDocument = async (uid, userData) => {
     }
 };
 
-
 // Function to upload profile picture
 const uploadProfilePicture = async (uri, userId) => {
     try {
@@ -115,15 +114,44 @@ const uploadProfilePicture = async (uri, userId) => {
         return downloadURL;
     } catch (error) {
         console.error('Error during uploadProfilePicture:', error);
-        if (error instanceof Error && error.code) {
-            console.error('Firebase error code:', error.code);
-            console.error('Firebase error message:', error.message);
-            console.error('Firebase error payload:', error.serverResponse);
-        } else {
-            console.error('Non-Firebase error:', error);
-        }
         throw error;
     }
 };
 
-export { app, auth, db, registerUser, loginUser, getUserDocumentData, addUserDocument, uploadProfilePicture };
+// Function to upload media (image/video) for a post
+const uploadMedia = async (uri, userId, mediaType) => {
+    try {
+        const response = await fetch(uri);
+        if (!response.ok) {
+            throw new Error(`Failed to fetch media from URI: ${response.statusText}`);
+        }
+        const blob = await response.blob();
+        const fileExtension = mediaType.split('/')[1];
+        const storageRef = ref(storage, `posts/${userId}/${Date.now()}.${fileExtension}`);
+        await uploadBytes(storageRef, blob);
+        const downloadURL = await getDownloadURL(storageRef);
+        return downloadURL;
+    } catch (error) {
+        console.error('Error during uploadMedia:', error);
+        throw error;
+    }
+};
+
+// Function to create a post in Firestore
+const createPost = async (userId, mediaUrl, caption, mediaType) => {
+    try {
+        const postCollection = collection(db, "posts");
+        await addDoc(postCollection, {
+            userId,
+            mediaUrl,
+            caption,
+            mediaType,
+            timestamp: new Date()
+        });
+    } catch (error) {
+        console.error("Error creating post: ", error);
+        throw error;
+    }
+};
+
+export { app, auth, db, registerUser, loginUser, getUserDocumentData, addUserDocument, uploadProfilePicture, uploadMedia, createPost };

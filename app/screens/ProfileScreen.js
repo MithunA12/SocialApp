@@ -9,6 +9,10 @@ export default function ProfileScreen({ navigation }) {
     const [userId, setUserId] = useState(null);
     const [email, setEmail] = useState('');
 
+    const signOut = () => {
+        navigation.navigate("Login");
+    };
+
     useEffect(() => {
         const fetchUserData = async () => {
             const user = auth.currentUser;
@@ -74,6 +78,10 @@ export default function ProfileScreen({ navigation }) {
             {profileImage && <Image source={{ uri: profileImage.uri }} style={styles.image} />}
             {/* <Button title="Pick Profile Picture" onPress={pickImage} /> */}
             <IconTextButton title="Edit Profile Picture" onPress={pickImage} size={30} color='white' backgroundColor={"black"} width={200} name="image-edit" />
+
+            <View style={styles.buttonContainer}>
+                <IconTextButton title="Sign Out" onPress={signOut} name={"logout-variant"} size={30} color='white' backgroundColor={"black"} width={130} />
+            </View>
         </View>
     );
 }

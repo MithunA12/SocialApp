@@ -1,22 +1,78 @@
-import { StyleSheet, Text, View, Button } from 'react-native'
-import React from 'react'
-import IconTextButton from '../components/IconTextButton'
+import { StyleSheet, Text, View, FlatList } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { collection, onSnapshot, doc, getDoc } from "firebase/firestore";
+import { db } from '../firebase/config';
+import Post from '../components/Post';
 
 export default function HomeScreen({ navigation }) {
+    const [posts, setPosts] = useState([]);
+    const [users, setUsers] = useState({});
 
-    const signOut = () => {
-        navigation.navigate("Login");
-    };
+    useEffect(() => {
+        // Fetch posts
+        const unsubscribePosts = onSnapshot(collection(db, "posts"), (snapshot) => {
+            const postData = snapshot.docs.map(doc => ({
+                id: doc.id,
+                ...doc.data()
+            }));
+            setPosts(postData);
+        });
+
+        return () => unsubscribePosts();
+    }, []);
+
+    useEffect(() => {
+        // Fetch users
+        const fetchUserData = async (userId) => {
+            const userDocRef = doc(db, "users", userId);
+            const userDocSnapshot = await getDoc(userDocRef);
+            if (userDocSnapshot.exists()) {
+                return userDocSnapshot.data();
+            } else {
+                console.log("No user document found for UID:", userId);
+                return null;
+            }
+        };
+
+        const loadUsersData = async () => {
+            const userIds = posts.map(post => post.userId);
+            const uniqueUserIds = [...new Set(userIds)];
+            const usersData = {};
+
+            for (const userId of uniqueUserIds) {
+                const userData = await fetchUserData(userId);
+                if (userData) {
+                    usersData[userId] = userData;
+                }
+            }
+
+            setUsers(usersData);
+        };
+
+        if (posts.length > 0) {
+            loadUsersData();
+        }
+    }, [posts]);
 
     return (
         <View style={styles.container}>
-            <Text style={styles.text}>Welcome!</Text>
 
-            <View style={styles.buttonContainer}>
-                <IconTextButton title="Sign Out" onPress={signOut} name={"logout-variant"} size={30} color='white' backgroundColor={"black"} width={130} />
-            </View>
+            <FlatList
+                width='100%'
+                data={posts}
+                keyExtractor={item => item.id}
+                renderItem={({ item }) => (
+                    <Post
+                        name={users[item.userId]?.email || "Unknown User"}
+                        profileImageSource={{ uri: users[item.userId]?.uri || '' }}
+                        caption={item.caption}
+                        mediaUrl={item.mediaUrl}
+                        mediaType={item.mediaType}
+                    />
+                )}
+            />
         </View>
-    )
+    );
 }
 
 const styles = StyleSheet.create({
@@ -24,15 +80,12 @@ const styles = StyleSheet.create({
         margin: 10,
         marginTop: 20,
         alignItems: 'center',
+        flex: 1,
+        width: '100%'
     },
     text: {
         fontSize: 22,
         color: 'black',
         alignSelf: 'center',
     },
-    buttonContainer: {
-        flexDirection: 'row',
-        justifyContent: 'space-around',
-        width: '80%',
-    },
-})
+});
