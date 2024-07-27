@@ -26,7 +26,7 @@ function Post({ mediaUrl, mediaType, profileImageSource, name = "John Doe", capt
                     <Video
                         style={styles.postMediaStyle}
                         source={{ uri: mediaUrl }}
-                        resizeMode="contain"
+                        resizeMode="cover"
                         useNativeControls
                     />
                 )}
@@ -94,6 +94,6 @@ const styles = StyleSheet.create({
         height: '100%',
         borderRadius: 100,
     },
-});
+})
 
 export default Post;

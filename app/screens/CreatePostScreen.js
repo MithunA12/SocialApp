@@ -1,32 +1,43 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, TextInput, Button, Image, Alert } from 'react-native';
+import { StyleSheet, View, TextInput, Button, Image, Alert, Text } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+import { Video } from 'expo-av';
+import * as FileSystem from 'expo-file-system';
 import { uploadMedia, createPost, auth } from '../firebase/config';
-import IconTextButton from '../components/IconTextButton';
 
 export default function CreatePostScreen({ navigation }) {
     const [media, setMedia] = useState(null);
     const [caption, setCaption] = useState('');
     const [mediaType, setMediaType] = useState('');
+    const [fileSize, setFileSize] = useState(0);
 
     const pickMedia = async () => {
-        const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+        try {
+            const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
+            if (permissionResult.granted === false) {
+                Alert.alert("You've refused to allow this app to access your photos!");
+                return;
+            }
 
-        if (permissionResult.granted === false) {
-            Alert.alert("You've refused to allow this app to access your photos!");
-            return;
-        }
+            const result = await ImagePicker.launchImageLibraryAsync({
+                mediaTypes: ImagePicker.MediaTypeOptions.All,
+                allowsEditing: true,
+                quality: 1,
+            });
 
-        const result = await ImagePicker.launchImageLibraryAsync({
-            mediaTypes: ImagePicker.MediaTypeOptions.All,
-            allowsEditing: true,
-            quality: 1,
-        });
+            if (!result.canceled && result.assets && result.assets.length > 0) {
+                const selectedAsset = result.assets[0];
+                console.log("Selected Asset URI: ", selectedAsset.uri); // Debugging info
 
-        if (!result.canceled && result.assets && result.assets.length > 0) {
-            const selectedAsset = result.assets[0];
-            setMedia(selectedAsset);
-            setMediaType(selectedAsset.type);
+                const fileInfo = await FileSystem.getInfoAsync(selectedAsset.uri);
+                console.log("File Info: ", fileInfo); // Debugging info
+
+                setMedia(selectedAsset);
+                setMediaType(selectedAsset.type);
+                setFileSize(fileInfo.size);
+            }
+        } catch (error) {
+            console.error("Error picking media: ", error);
         }
     };
 
@@ -39,6 +50,11 @@ export default function CreatePostScreen({ navigation }) {
 
         if (!media || !caption) {
             Alert.alert('Error', 'Please provide a media file and a caption');
+            return;
+        }
+
+        if (fileSize > 10485760) { // 10 MB
+            Alert.alert('Error', 'The file size exceeds the 10 MB limit.');
             return;
         }
 
@@ -57,10 +73,22 @@ export default function CreatePostScreen({ navigation }) {
 
     return (
         <View style={styles.container}>
-
-            <IconTextButton title="Select an image or video" onPress={pickMedia} size={30} color='white' backgroundColor={"black"} width={250} name="image-edit" />
+            <Button title="Pick an image or video" onPress={pickMedia} />
             {media && (
-                <Image source={{ uri: media.uri }} style={styles.mediaPreview} />
+                mediaType.includes('image') ? (
+                    <Image source={{ uri: media.uri }} style={styles.mediaPreview} />
+                ) : (
+                    <Video
+                        source={{ uri: media.uri }}
+                        rate={1.0}
+                        volume={1.0}
+                        isMuted={false}
+                        resizeMode="cover"
+                        shouldPlay
+                        isLooping
+                        style={styles.mediaPreview}
+                    />
+                )
             )}
             <TextInput
                 style={styles.input}
@@ -68,8 +96,7 @@ export default function CreatePostScreen({ navigation }) {
                 value={caption}
                 onChangeText={setCaption}
             />
-
-            <IconTextButton title="Upload Post" onPress={handleSubmit} size={30} color='white' backgroundColor={"black"} width={250} name="image-edit" />
+            <Button title="Submit Post" onPress={handleSubmit} />
         </View>
     );
 }

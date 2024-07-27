@@ -25,6 +25,9 @@ if (!getApps().length) {
 // Initialize Firestore
 const db = getFirestore(app);
 
+// Initialize Firebase Storage
+const storage = getStorage(app);
+
 // Initialize Firebase Auth with React Native persistence
 let auth;
 if (!getApps().length) {
@@ -35,8 +38,6 @@ if (!getApps().length) {
     auth = getAuth(app);
 }
 
-// Initialize Firebase Storage
-const storage = getStorage(app);
 
 // Function to fetch user document data based on UID
 const getUserDocumentData = async (uid) => {
