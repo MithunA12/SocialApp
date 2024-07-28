@@ -1,8 +1,8 @@
 import React from 'react';
 import { StyleSheet, Text, View, Image } from 'react-native';
-import { Video } from 'expo-av';
+import colors from '../config/colors';
 
-function Post({ mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided" }) {
+function Post({ postImageSource, profileImageSource, name, caption }) {
     return (
         <View style={styles.outerContainer}>
             <View style={styles.identifierContainer}>
@@ -16,20 +16,11 @@ function Post({ mediaUrl, mediaType, profileImageSource, name = "John Doe", capt
                 <Text style={styles.usernameText}>{name}</Text>
             </View>
             <View style={styles.innerContainer}>
-                {mediaType.includes('image') ? (
-                    <Image
-                        style={styles.postMediaStyle}
-                        source={{ uri: mediaUrl }}
-                        resizeMode="cover"
-                    />
-                ) : (
-                    <Video
-                        style={styles.postMediaStyle}
-                        source={{ uri: mediaUrl }}
-                        resizeMode="cover"
-                        useNativeControls
-                    />
-                )}
+                <Image
+                    style={styles.postImageStyle}
+                    source={postImageSource}
+                    resizeMode="cover"
+                />
             </View>
             <Text style={styles.captionText}>{caption}</Text>
         </View>
@@ -85,7 +76,7 @@ const styles = StyleSheet.create({
         borderRadius: 100,
         alignSelf: 'center'
     },
-    postMediaStyle: {
+    postImageStyle: {
         width: '100%',
         height: '100%',
     },
@@ -94,6 +85,6 @@ const styles = StyleSheet.create({
         height: '100%',
         borderRadius: 100,
     },
-})
+});
 
 export default Post;

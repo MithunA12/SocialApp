@@ -3,12 +3,14 @@ import { StyleSheet, Text, View, Button, Image, FlatList, Alert } from 'react-na
 import * as ImagePicker from 'expo-image-picker';
 import { uploadProfilePicture, getUserDocumentData, auth, db, storage, addUserDocument } from '../firebase/config';
 import { collection, query, where, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
-import { getStorage, ref, deleteObject } from 'firebase/storage';
-import UserPost from '../components/UserPost'; // Import UserPost component
+import { ref, deleteObject } from 'firebase/storage';
+import UserPost from '../components/UserPost';
+import IconTextButton from '../components/IconTextButton';
 
 export default function ProfileScreen({ navigation }) {
     const [profileImage, setProfileImage] = useState(null);
     const [userId, setUserId] = useState(null);
+    const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [userPosts, setUserPosts] = useState([]);
 
@@ -17,11 +19,14 @@ export default function ProfileScreen({ navigation }) {
             const user = auth.currentUser;
             if (user) {
                 setUserId(user.uid);
-                setEmail(user.email); // Set email from auth.currentUser
                 try {
                     const userData = await getUserDocumentData(user.uid);
-                    if (userData && userData.uri) {
-                        setProfileImage({ uri: userData.uri });
+                    if (userData) {
+                        setUsername(userData.username);
+                        setEmail(userData.email);
+                        if (userData.uri) {
+                            setProfileImage({ uri: userData.uri });
+                        }
                     }
                 } catch (error) {
                     console.error("Error fetching user data: ", error);
@@ -47,6 +52,10 @@ export default function ProfileScreen({ navigation }) {
         }
     }, [userId]);
 
+    const handleSignOut = async () => {
+        navigation.navigate("Login");
+    };
+
     const pickImage = async () => {
         const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
 
@@ -70,7 +79,8 @@ export default function ProfileScreen({ navigation }) {
                 try {
                     const imageUrl = await uploadProfilePicture(selectedAsset.uri, userId);
                     const userData = {
-                        email: email, // Use the email state
+                        email: email,
+                        username: username,
                         notify: true,
                         uri: imageUrl
                     };
@@ -105,21 +115,25 @@ export default function ProfileScreen({ navigation }) {
             }
             console.log(`Storage path extracted: ${storagePath}`);
 
-            // Create a reference to the file to delete
-            const storage = getStorage();
-            const storageRef = ref(storage, storagePath);
-            console.log(`Storage reference created: ${storageRef.fullPath}`);
+            // Ensure the storage reference is created correctly
+            try {
+                const storageRef = ref(storage, storagePath);
+                console.log(`Storage reference created: ${storageRef.fullPath}`);
 
-            // Delete the file from Firebase Storage
-            await deleteObject(storageRef)
-                .then(() => {
-                    console.log(`Deleted storage object at path: ${storagePath}`);
-                    Alert.alert('Post deleted successfully!');
-                })
-                .catch((error) => {
-                    console.error('Error deleting storage object:', error);
-                    Alert.alert('Error deleting storage object:', error.message);
-                });
+                // Delete the file from Firebase Storage
+                await deleteObject(storageRef)
+                    .then(() => {
+                        console.log(`Deleted storage object at path: ${storagePath}`);
+                        Alert.alert('Post deleted successfully!');
+                    })
+                    .catch((error) => {
+                        console.error('Error deleting storage object:', error);
+                        Alert.alert('Error deleting storage object:', error.message);
+                    });
+            } catch (err) {
+                console.error('Error creating storage reference:', err);
+                throw err;
+            }
         } catch (error) {
             console.error('Error deleting post:', error);
             Alert.alert('Error deleting post:', error.message);
@@ -128,16 +142,17 @@ export default function ProfileScreen({ navigation }) {
 
     return (
         <View style={styles.container}>
-            <Text style={styles.text}>Profile</Text>
+            <Text style={styles.text}>{username}</Text>
             {profileImage && <Image source={{ uri: profileImage.uri }} style={styles.image} />}
-            <Button title="Pick Profile Picture" onPress={pickImage} />
+            <IconTextButton title="Edit Profile Picture" onPress={pickImage} name={"camera-account"} size={30} color='white' backgroundColor={"black"} width={200} />
+            <IconTextButton title="Sign Out" onPress={handleSignOut} name={"logout"} size={30} color='white' backgroundColor={"black"} width={125} />
             <FlatList
                 width='100%'
                 data={userPosts}
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
                     <UserPost
-                        name={email}
+                        name={username}
                         profileImageSource={profileImage}
                         caption={item.caption}
                         mediaUrl={item.mediaUrl}

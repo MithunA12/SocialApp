@@ -56,18 +56,16 @@ export default function HomeScreen({ navigation }) {
 
     return (
         <View style={styles.container}>
-
             <FlatList
                 width='100%'
                 data={posts}
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
                     <Post
-                        name={users[item.userId]?.email || "Unknown User"}
+                        name={users[item.userId]?.username || "Unknown User"}
                         profileImageSource={{ uri: users[item.userId]?.uri || '' }}
                         caption={item.caption}
-                        mediaUrl={item.mediaUrl}
-                        mediaType={item.mediaType}
+                        postImageSource={{ uri: item.mediaUrl }}
                     />
                 )}
             />

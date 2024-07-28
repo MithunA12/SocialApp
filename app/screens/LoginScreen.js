@@ -9,9 +9,9 @@ export default function LoginScreen({ navigation }) {
 
     const handleSignUp = async () => {
         try {
-            await registerUser(email, password);
-            Alert.alert('Sign up successful!');
-            navigation.navigate("Main");
+            // await registerUser(email, password);
+            // Alert.alert('Sign up successful!');
+            navigation.navigate("Sign Up");
         } catch (error) {
             Alert.alert('Sign up failed!', error.message);
         }

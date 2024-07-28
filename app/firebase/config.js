@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
 import { getAuth, initializeAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, getReactNativePersistence } from "firebase/auth";
-import { getFirestore, doc, setDoc, getDoc, collection, addDoc } from "firebase/firestore";
+import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, where, getDocs } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
@@ -25,9 +25,6 @@ if (!getApps().length) {
 // Initialize Firestore
 const db = getFirestore(app);
 
-// Initialize Firebase Storage
-const storage = getStorage(app);
-
 // Initialize Firebase Auth with React Native persistence
 let auth;
 if (!getApps().length) {
@@ -38,6 +35,8 @@ if (!getApps().length) {
     auth = getAuth(app);
 }
 
+// Initialize Firebase Storage
+const storage = getStorage(app);
 
 // Function to fetch user document data based on UID
 const getUserDocumentData = async (uid) => {
@@ -56,11 +55,22 @@ const getUserDocumentData = async (uid) => {
     }
 };
 
-// Function to create a user with email and password
-const registerUser = async (email, password) => {
+// Function to check if a username already exists
+const usernameExists = async (username) => {
+    const q = query(collection(db, "users"), where("username", "==", username));
+    const querySnapshot = await getDocs(q);
+    return !querySnapshot.empty;
+};
+
+// Function to create a user with email and password and username
+const registerUser = async (email, password, username) => {
+    if (await usernameExists(username)) {
+        throw new Error("Username already exists. Please choose a different username.");
+    }
+
     try {
         const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-        await addUserDocument(userCredential.user.uid, { email: email, notify: true, uri: '' }); // Add user document
+        await addUserDocument(userCredential.user.uid, { email: email, username: username, notify: true, uri: '' }); // Add user document
         return userCredential.user;
     } catch (error) {
         throw error;
@@ -90,6 +100,7 @@ const addUserDocument = async (uid, userData) => {
         await setDoc(userDocRef, {
             uid: uid,
             email: userData.email,
+            username: userData.username,
             notify: userData.notify || false, // Default to false if notify is not provided
             uri: userData.uri || '', // Default to empty string if uri is not provided
         });
@@ -155,4 +166,4 @@ const createPost = async (userId, mediaUrl, caption, mediaType) => {
     }
 };
 
-export { app, auth, db, registerUser, loginUser, getUserDocumentData, addUserDocument, uploadProfilePicture, uploadMedia, createPost };
+export { app, auth, db, storage, registerUser, loginUser, getUserDocumentData, addUserDocument, uploadProfilePicture, uploadMedia, createPost, usernameExists };

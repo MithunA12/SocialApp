@@ -1,6 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableHighlight } from 'react-native';
 import { Video } from 'expo-av';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 function UserPost({ mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided", onDelete }) {
     return (
@@ -32,9 +33,15 @@ function UserPost({ mediaUrl, mediaType, profileImageSource, name = "John Doe", 
                 )}
             </View>
             <Text style={styles.captionText}>{caption}</Text>
-            <TouchableOpacity onPress={onDelete} style={styles.deleteButton}>
+            {/* <TouchableOpacity onPress={onDelete} style={styles.deleteButton}>
                 <Text style={styles.deleteButtonText}>Delete</Text>
-            </TouchableOpacity>
+            </TouchableOpacity> */}
+            <TouchableHighlight
+                style={[styles.button]}
+                onPress={onDelete}
+            >
+                <MaterialCommunityIcons name='delete-circle-outline' size={60} color='red' margin={0} />
+            </TouchableHighlight>
         </View>
     );
 }
