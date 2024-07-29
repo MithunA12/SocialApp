@@ -1,8 +1,49 @@
 import React from 'react';
-import { StyleSheet, Text, View, Image } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { auth, db } from '../firebase/config';
+import { useState, useEffect } from 'react';
 import colors from '../config/colors';
 
-function Post({ postImageSource, profileImageSource, name, caption }) {
+function Post({ postId, postImageSource, profileImageSource, name, caption, initialLikes, userLiked, timestamp }) {
+    const [likes, setLikes] = useState(initialLikes);
+    const [liked, setLiked] = useState(userLiked);
+
+    useEffect(() => {
+        setLikes(initialLikes);
+        setLiked(userLiked);
+    }, [initialLikes, userLiked]);
+
+    const handleLike = async () => {
+        const user = auth.currentUser;
+        if (!user) {
+            return;
+        }
+
+        const postRef = doc(db, "posts", postId);
+
+        if (liked) {
+            setLikes(likes - 1);
+            setLiked(false);
+            await updateDoc(postRef, {
+                likes: arrayRemove(user.uid)
+            });
+        } else {
+            setLikes(likes + 1);
+            setLiked(true);
+            await updateDoc(postRef, {
+                likes: arrayUnion(user.uid)
+            });
+        }
+    };
+
+    const formattedDate = new Intl.DateTimeFormat('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    }).format(new Date(timestamp));
+
     return (
         <View style={styles.outerContainer}>
             <View style={styles.identifierContainer}>
@@ -23,6 +64,17 @@ function Post({ postImageSource, profileImageSource, name, caption }) {
                 />
             </View>
             <Text style={styles.captionText}>{caption}</Text>
+            <Text style={styles.dateText}>{formattedDate}</Text>
+            <View style={styles.likesContainer}>
+                <TouchableOpacity onPress={handleLike}>
+                    <MaterialCommunityIcons
+                        name={liked ? 'heart' : 'heart-outline'}
+                        size={30}
+                        color={liked ? 'red' : 'white'}
+                    />
+                </TouchableOpacity>
+                <Text style={styles.likesText}>{likes}</Text>
+            </View>
         </View>
     );
 }
@@ -43,8 +95,8 @@ const styles = StyleSheet.create({
         height: '60%',
         borderRadius: 10,
         marginBottom: 0,
-        justifyContent: 'center', // Centers the image vertically within the container
-        alignItems: 'center', // Centers the image horizontally within the container
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     identifierContainer: {
         flexDirection: 'row',
@@ -57,8 +109,15 @@ const styles = StyleSheet.create({
     captionText: {
         fontSize: 20,
         color: 'white',
-        marginBottom: 60,
+        marginBottom: 10,
         marginTop: 10,
+        alignSelf: 'flex-start',
+        paddingLeft: 20,
+    },
+    dateText: {
+        fontSize: 16,
+        color: 'white',
+        marginBottom: 10,
         alignSelf: 'flex-start',
         paddingLeft: 20,
     },
@@ -84,6 +143,16 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '100%',
         borderRadius: 100,
+    },
+    likesContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingLeft: 20,
+    },
+    likesText: {
+        fontSize: 20,
+        color: 'white',
+        marginLeft: 10,
     },
 });
 

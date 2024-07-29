@@ -1,9 +1,48 @@
-import React from 'react';
-import { StyleSheet, Text, View, Image, TouchableHighlight } from 'react-native';
+import React, { useState, useEffect } from 'react';
+import { StyleSheet, Text, View, Image, TouchableHighlight, TouchableOpacity } from 'react-native';
 import { Video } from 'expo-av';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { auth, db } from '../firebase/config';
 
-function UserPost({ mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided", onDelete }) {
+function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided", initialLikes, userLiked, timestamp, onDelete }) {
+    const [likes, setLikes] = useState(initialLikes);
+    const [liked, setLiked] = useState(userLiked);
+
+    useEffect(() => {
+        setLikes(initialLikes);
+        setLiked(userLiked);
+    }, [initialLikes, userLiked]);
+
+    const handleLike = async () => {
+        const user = auth.currentUser;
+        if (!user) {
+            return;
+        }
+
+        const postRef = doc(db, "posts", postId);
+
+        if (liked) {
+            setLikes(likes - 1);
+            setLiked(false);
+            await updateDoc(postRef, {
+                likes: arrayRemove(user.uid)
+            });
+        } else {
+            setLikes(likes + 1);
+            setLiked(true);
+            await updateDoc(postRef, {
+                likes: arrayUnion(user.uid)
+            });
+        }
+    };
+
+    const formattedDate = new Intl.DateTimeFormat('en-US', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    }).format(new Date(timestamp));
+
     return (
         <View style={styles.outerContainer}>
             <View style={styles.identifierContainer}>
@@ -33,11 +72,19 @@ function UserPost({ mediaUrl, mediaType, profileImageSource, name = "John Doe", 
                 )}
             </View>
             <Text style={styles.captionText}>{caption}</Text>
-            {/* <TouchableOpacity onPress={onDelete} style={styles.deleteButton}>
-                <Text style={styles.deleteButtonText}>Delete</Text>
-            </TouchableOpacity> */}
+            <Text style={styles.dateText}>{formattedDate}</Text>
+            <View style={styles.likesContainer}>
+                <TouchableOpacity onPress={handleLike}>
+                    <MaterialCommunityIcons
+                        name={liked ? 'heart' : 'heart-outline'}
+                        size={30}
+                        color={liked ? 'red' : 'white'}
+                    />
+                </TouchableOpacity>
+                <Text style={styles.likesText}>{likes}</Text>
+            </View>
             <TouchableHighlight
-                style={[styles.button]}
+                style={styles.button}
                 onPress={onDelete}
             >
                 <MaterialCommunityIcons name='delete-circle-outline' size={60} color='red' margin={0} />
@@ -77,6 +124,13 @@ const styles = StyleSheet.create({
         alignSelf: 'flex-start',
         paddingLeft: 20,
     },
+    dateText: {
+        fontSize: 16,
+        color: 'white',
+        marginBottom: 10,
+        alignSelf: 'flex-start',
+        paddingLeft: 20,
+    },
     usernameText: {
         fontSize: 20,
         color: 'white',
@@ -98,6 +152,16 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '100%',
         borderRadius: 100,
+    },
+    likesContainer: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingLeft: 20,
+    },
+    likesText: {
+        fontSize: 20,
+        color: 'white',
+        marginLeft: 10,
     },
     deleteButton: {
         backgroundColor: 'red',

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, Button, Image, FlatList, Alert } from 'react-native';
+import { StyleSheet, Text, View, Image, FlatList, Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { uploadProfilePicture, getUserDocumentData, auth, db, storage, addUserDocument } from '../firebase/config';
 import { collection, query, where, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
@@ -140,6 +140,8 @@ export default function ProfileScreen({ navigation }) {
         }
     };
 
+    const currentUser = auth.currentUser;
+
     return (
         <View style={styles.container}>
             <Text style={styles.text}>{username}</Text>
@@ -152,11 +154,15 @@ export default function ProfileScreen({ navigation }) {
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
                     <UserPost
+                        postId={item.id}
                         name={username}
                         profileImageSource={profileImage}
                         caption={item.caption}
                         mediaUrl={item.mediaUrl}
                         mediaType={item.mediaType}
+                        initialLikes={item.likes?.length || 0}
+                        userLiked={item.likes?.includes(currentUser?.uid) || false}
+                        timestamp={item.timestamp.toDate()}
                         onDelete={() => handleDeletePost(item.id, item.mediaUrl)}
                     />
                 )}

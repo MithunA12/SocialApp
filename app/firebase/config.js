@@ -158,7 +158,8 @@ const createPost = async (userId, mediaUrl, caption, mediaType) => {
             mediaUrl,
             caption,
             mediaType,
-            timestamp: new Date()
+            timestamp: new Date(),
+            likes: [] // Initialize with an empty array
         });
     } catch (error) {
         console.error("Error creating post: ", error);
