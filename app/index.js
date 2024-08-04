@@ -8,6 +8,7 @@ import ProfileScreen from "./screens/ProfileScreen";
 import SearchScreen from "./screens/SearchScreen";
 import CreatePostScreen from "./screens/CreatePostScreen";
 import SignUpScreen from "./screens/SignUpScreen";
+import UserProfileScreen from "./screens/UserProfileScreen";
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 const Stack = createNativeStackNavigator();
@@ -72,6 +73,10 @@ export default function Index() {
           name="Main"
           component={MainTabNavigator}
           options={{ headerShown: false }} />
+        <Stack.Screen
+          name="User Profile"
+          component={UserProfileScreen}
+          options={{ title: 'Profile' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
