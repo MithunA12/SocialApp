@@ -1,14 +1,14 @@
 import React from 'react';
-import { StyleSheet, Text, View, Image, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button, Alert } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
 import { useState, useEffect } from 'react';
-import colors from '../config/colors';
 
 function Post({ postId, postImageSource, profileImageSource, name, caption, initialLikes, userLiked, timestamp }) {
     const [likes, setLikes] = useState(initialLikes);
     const [liked, setLiked] = useState(userLiked);
+    const [comment, setComment] = useState('');
 
     useEffect(() => {
         setLikes(initialLikes);
@@ -35,6 +35,29 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
             await updateDoc(postRef, {
                 likes: arrayUnion(user.uid)
             });
+        }
+    };
+
+    const handleAddComment = async () => {
+        if (comment.trim() === '') {
+            alert('Comment cannot be empty');
+            return;
+        }
+
+        try {
+            const postRef = doc(db, "posts", postId);
+            await updateDoc(postRef, {
+                comments: arrayUnion({
+                    comment,
+                    user: auth.currentUser.uid,
+                    timestamp: new Date()
+                })
+            });
+            alert('Comment added successfully');
+            setComment('');
+        } catch (error) {
+            console.error('Error adding comment:', error);
+            alert('Error adding comment:', error.message);
         }
     };
 
@@ -75,6 +98,15 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
                 </TouchableOpacity>
                 <Text style={styles.likesText}>{likes}</Text>
             </View>
+            <View style={styles.commentContainer}>
+                <TextInput
+                    style={styles.commentInput}
+                    placeholder="Add a comment..."
+                    value={comment}
+                    onChangeText={setComment}
+                />
+                <Button title="Post" onPress={handleAddComment} />
+            </View>
         </View>
     );
 }
@@ -82,19 +114,17 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
 const styles = StyleSheet.create({
     outerContainer: {
         width: '95%',
-        height: 500,
         backgroundColor: 'black',
         justifyContent: 'flex-start',
         alignItems: 'center',
         borderRadius: 15,
         marginBottom: 10,
+        paddingBottom: 10, // Adjust to create space for delete button
     },
     innerContainer: {
         backgroundColor: 'white',
         width: '90%',
-        height: '60%',
         borderRadius: 10,
-        marginBottom: 0,
         justifyContent: 'center',
         alignItems: 'center',
     },
@@ -103,7 +133,6 @@ const styles = StyleSheet.create({
         width: '100%',
         height: 60,
         alignSelf: 'flex-start',
-        marginBottom: 0,
         paddingLeft: 20
     },
     captionText: {
@@ -126,7 +155,6 @@ const styles = StyleSheet.create({
         color: 'white',
         marginLeft: 10,
         alignSelf: 'center',
-        paddingLeft: 0,
     },
     profileArea: {
         backgroundColor: 'gray',
@@ -137,7 +165,7 @@ const styles = StyleSheet.create({
     },
     postImageStyle: {
         width: '100%',
-        height: '100%',
+        height: 300, // Adjust the height as needed
     },
     profileImageStyle: {
         width: '100%',
@@ -153,6 +181,22 @@ const styles = StyleSheet.create({
         fontSize: 20,
         color: 'white',
         marginLeft: 10,
+    },
+    commentContainer: {
+        width: '90%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 10,
+        backgroundColor: 'white',
+        borderRadius: 10,
+        padding: 5,
+    },
+    commentInput: {
+        flex: 1,
+        padding: 10,
+        borderWidth: 1,
+        borderColor: 'gray',
+        borderRadius: 5,
     },
 });
 

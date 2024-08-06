@@ -11,6 +11,7 @@ export default function ProfileScreen({ navigation }) {
     const [profileImage, setProfileImage] = useState(null);
     const [userId, setUserId] = useState(null);
     const [username, setUsername] = useState('');
+    const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [userPosts, setUserPosts] = useState([]);
 
@@ -23,6 +24,7 @@ export default function ProfileScreen({ navigation }) {
                     const userData = await getUserDocumentData(user.uid);
                     if (userData) {
                         setUsername(userData.username);
+                        setName(userData.name);
                         setEmail(userData.email);
                         if (userData.uri) {
                             setProfileImage({ uri: userData.uri });
@@ -81,6 +83,7 @@ export default function ProfileScreen({ navigation }) {
                     const userData = {
                         email: email,
                         username: username,
+                        name: name,
                         notify: true,
                         uri: imageUrl
                     };
@@ -140,12 +143,11 @@ export default function ProfileScreen({ navigation }) {
         }
     };
 
-    const currentUser = auth.currentUser;
-
     return (
         <View style={styles.container}>
-            <Text style={styles.text}>{username}</Text>
+            <Text style={styles.usernameText}>{username}</Text>
             {profileImage && <Image source={{ uri: profileImage.uri }} style={styles.image} />}
+            <Text style={styles.nameText}>{name}</Text>
             <IconTextButton title="Edit Profile Picture" onPress={pickImage} name={"camera-account"} size={30} color='white' backgroundColor={"black"} width={200} />
             <IconTextButton title="Sign Out" onPress={handleSignOut} name={"logout"} size={30} color='white' backgroundColor={"black"} width={125} />
             <FlatList
@@ -154,15 +156,11 @@ export default function ProfileScreen({ navigation }) {
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
                     <UserPost
-                        postId={item.id}
                         name={username}
                         profileImageSource={profileImage}
                         caption={item.caption}
                         mediaUrl={item.mediaUrl}
                         mediaType={item.mediaType}
-                        initialLikes={item.likes?.length || 0}
-                        userLiked={item.likes?.includes(currentUser?.uid) || false}
-                        timestamp={item.timestamp.toDate()}
                         onDelete={() => handleDeletePost(item.id, item.mediaUrl)}
                     />
                 )}
@@ -183,12 +181,18 @@ const styles = StyleSheet.create({
         width: 100,
         height: 100,
         borderRadius: 50,
-        marginVertical: 20,
+        marginVertical: 10,
     },
-    text: {
+    usernameText: {
         fontSize: 22,
         color: 'black',
         alignSelf: 'center',
+    },
+    nameText: {
+        fontSize: 18,
+        color: 'grey',
+        alignSelf: 'center',
+        marginVertical: 10,
     },
     postContainer: {
         marginBottom: 20,

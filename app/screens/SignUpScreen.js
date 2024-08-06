@@ -1,21 +1,17 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, Button, Alert } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Alert } from 'react-native';
 import { registerUser } from '../firebase/config'; // Importing the authentication methods
 import IconTextButton from '../components/IconTextButton';
 
 export default function SignUpScreen({ navigation }) {
+    const [name, setName] = useState('');
     const [username, setUsername] = useState('');
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
     const handleSignUp = async () => {
-        if (username.length < 4) {
-            Alert.alert('Sign up failed!', 'Username must be at least 4 characters long.');
-            return;
-        }
-
         try {
-            await registerUser(email, password, username);
+            await registerUser(email, password, username, name);
             Alert.alert('Sign up successful!');
             navigation.navigate("Main");
         } catch (error) {
@@ -27,9 +23,16 @@ export default function SignUpScreen({ navigation }) {
         <View style={styles.container}>
             <TextInput
                 style={styles.input}
+                onChangeText={setName}
+                value={name}
+                placeholder='Name'
+                borderColor="black"
+                borderRadius={7}
+            />
+            <TextInput
+                style={styles.input}
                 onChangeText={setUsername}
                 value={username}
-                autoCapitalize="none"
                 placeholder='Username'
                 borderColor="black"
                 borderRadius={7}
@@ -55,7 +58,6 @@ export default function SignUpScreen({ navigation }) {
             />
             <View style={styles.buttonContainer}>
                 <IconTextButton title="Sign Up" onPress={handleSignUp} name={"login"} size={30} color='white' backgroundColor={"black"} />
-                {/* <IconTextButton title="Sign In" onPress={handleSignIn} name={"account-plus"} size={30} color='white' backgroundColor={"black"} /> */}
             </View>
         </View>
     );

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, Image, TouchableHighlight, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableHighlight, TouchableOpacity, TextInput, Button, Alert } from 'react-native';
 import { Video } from 'expo-av';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
@@ -8,6 +8,7 @@ import { auth, db } from '../firebase/config';
 function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided", initialLikes, userLiked, timestamp, onDelete }) {
     const [likes, setLikes] = useState(initialLikes);
     const [liked, setLiked] = useState(userLiked);
+    const [comment, setComment] = useState('');
 
     useEffect(() => {
         setLikes(initialLikes);
@@ -37,11 +38,34 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
         }
     };
 
-    const formattedDate = new Intl.DateTimeFormat('en-US', {
+    const handleAddComment = async () => {
+        if (comment.trim() === '') {
+            alert('Comment cannot be empty');
+            return;
+        }
+
+        try {
+            const postRef = doc(db, "posts", postId);
+            await updateDoc(postRef, {
+                comments: arrayUnion({
+                    comment,
+                    user: auth.currentUser.uid,
+                    timestamp: new Date()
+                })
+            });
+            alert('Comment added successfully');
+            setComment('');
+        } catch (error) {
+            console.error('Error adding comment:', error);
+            alert('Error adding comment:', error.message);
+        }
+    };
+
+    const formattedDate = timestamp ? new Intl.DateTimeFormat('en-US', {
         year: 'numeric',
         month: 'long',
         day: 'numeric',
-    }).format(new Date(timestamp));
+    }).format(new Date(timestamp)) : '';
 
     return (
         <View style={styles.outerContainer}>
@@ -89,6 +113,15 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
             >
                 <MaterialCommunityIcons name='delete-circle-outline' size={60} color='red' margin={0} />
             </TouchableHighlight>
+            <View style={styles.commentContainer}>
+                <TextInput
+                    style={styles.commentInput}
+                    placeholder="Add a comment..."
+                    value={comment}
+                    onChangeText={setComment}
+                />
+                <Button title="Post" onPress={handleAddComment} />
+            </View>
         </View>
     );
 }
@@ -172,6 +205,22 @@ const styles = StyleSheet.create({
     deleteButtonText: {
         color: 'white',
         fontWeight: 'bold',
+    },
+    commentContainer: {
+        width: '90%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 10,
+        backgroundColor: 'white',
+        borderRadius: 10,
+        padding: 5,
+    },
+    commentInput: {
+        flex: 1,
+        padding: 10,
+        borderWidth: 1,
+        borderColor: 'gray',
+        borderRadius: 5,
     },
 });
 
