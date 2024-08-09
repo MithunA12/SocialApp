@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, Image, FlatList, Alert } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { uploadProfilePicture, getUserDocumentData, auth, db, storage, addUserDocument } from '../firebase/config';
-import { collection, query, where, onSnapshot, deleteDoc, doc } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, deleteDoc, doc, getDoc } from 'firebase/firestore';
 import { ref, deleteObject } from 'firebase/storage';
 import UserPost from '../components/UserPost';
 import IconTextButton from '../components/IconTextButton';
@@ -14,6 +14,7 @@ export default function ProfileScreen({ navigation }) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
     const [userPosts, setUserPosts] = useState([]);
+    const [users, setUsers] = useState({});
 
     useEffect(() => {
         const fetchUserData = async () => {
@@ -53,6 +54,38 @@ export default function ProfileScreen({ navigation }) {
             return () => unsubscribe();
         }
     }, [userId]);
+
+    useEffect(() => {
+        const fetchUserData = async (userId) => {
+            const userDocRef = doc(db, "users", userId);
+            const userDocSnapshot = await getDoc(userDocRef);
+            if (userDocSnapshot.exists()) {
+                return userDocSnapshot.data();
+            } else {
+                console.log("No user document found for UID:", userId);
+                return null;
+            }
+        };
+
+        const loadUsersData = async () => {
+            const userIds = userPosts.map(post => post.userId);
+            const uniqueUserIds = [...new Set(userIds)];
+            const usersData = {};
+
+            for (const userId of uniqueUserIds) {
+                const userData = await fetchUserData(userId);
+                if (userData) {
+                    usersData[userId] = userData;
+                }
+            }
+
+            setUsers(usersData);
+        };
+
+        if (userPosts.length > 0) {
+            loadUsersData();
+        }
+    }, [userPosts]);
 
     const handleSignOut = async () => {
         navigation.navigate("Login");
@@ -107,7 +140,6 @@ export default function ProfileScreen({ navigation }) {
             await deleteDoc(doc(db, "posts", postId));
             console.log(`Deleted Firestore document with id: ${postId}`);
 
-            // Extract the path from the gs:// URL
             let storagePath;
             if (mediaUrl.startsWith('gs://')) {
                 storagePath = mediaUrl.replace('gs://socialapp-d51d7.appspot.com/', '');
@@ -118,12 +150,10 @@ export default function ProfileScreen({ navigation }) {
             }
             console.log(`Storage path extracted: ${storagePath}`);
 
-            // Ensure the storage reference is created correctly
             try {
                 const storageRef = ref(storage, storagePath);
                 console.log(`Storage reference created: ${storageRef.fullPath}`);
 
-                // Delete the file from Firebase Storage
                 await deleteObject(storageRef)
                     .then(() => {
                         console.log(`Deleted storage object at path: ${storagePath}`);
@@ -156,11 +186,14 @@ export default function ProfileScreen({ navigation }) {
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
                     <UserPost
+                        postId={item.id}
                         name={username}
                         profileImageSource={profileImage}
                         caption={item.caption}
-                        mediaUrl={item.mediaUrl}
-                        mediaType={item.mediaType}
+                        postImageSource={{ uri: item.mediaUrl }}
+                        initialLikes={item.likes?.length || 0}
+                        userLiked={item.likes?.includes(auth.currentUser?.uid) || false}
+                        timestamp={item.timestamp?.toDate()} // Handle potential undefined timestamp
                         onDelete={() => handleDeletePost(item.id, item.mediaUrl)}
                     />
                 )}

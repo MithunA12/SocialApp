@@ -1,11 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, Image, TouchableHighlight, TouchableOpacity, TextInput, Button } from 'react-native';
-import { Video } from 'expo-av';
+import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button, TouchableHighlight } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { doc, updateDoc, arrayUnion, arrayRemove, getDoc } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
 
-function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided", initialLikes, userLiked, timestamp, onDelete }) {
+function UserPost({ postId, postImageSource, profileImageSource, name, caption, initialLikes, userLiked, timestamp, onDelete }) {
     const [likes, setLikes] = useState(initialLikes);
     const [liked, setLiked] = useState(userLiked);
     const [comment, setComment] = useState('');
@@ -93,10 +92,10 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
                 <Text style={styles.usernameText}>{name}</Text>
             </View>
             <View style={styles.innerContainer}>
-                {mediaUrl ? (
+                {postImageSource && postImageSource.uri ? (
                     <Image
-                        style={styles.postMediaStyle}
-                        source={{ uri: mediaUrl }}
+                        style={styles.postImageStyle}
+                        source={{ uri: postImageSource.uri }}
                         resizeMode="cover"
                     />
                 ) : (
@@ -132,6 +131,11 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
                 />
                 <Button title="Post" onPress={handleAddComment} />
             </View>
+            {/* {onDelete && (
+                <TouchableOpacity onPress={onDelete} style={styles.deleteButton}>
+                    <Text style={{ color: 'red' }}>Delete Post</Text>
+                </TouchableOpacity>
+            )} */}
             <TouchableHighlight
                 style={styles.button}
                 onPress={onDelete}
@@ -198,7 +202,7 @@ const styles = StyleSheet.create({
         height: '100%',
         borderRadius: 25,
     },
-    postMediaStyle: {
+    postImageStyle: {
         width: '100%',
         height: '100%',
         borderRadius: 10,
