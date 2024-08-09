@@ -1,20 +1,29 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { doc, updateDoc, arrayUnion, arrayRemove, getDoc } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
+import colors from '../config/colors';
 
-function Post({ postId, postImageSource, profileImageSource, name, caption, initialLikes = 0, userLiked = false, timestamp, initialComments = [] }) {
+function Post({ postId, postImageSource, profileImageSource, name, caption, initialLikes, userLiked, timestamp }) {
     const [likes, setLikes] = useState(initialLikes);
     const [liked, setLiked] = useState(userLiked);
     const [comment, setComment] = useState('');
-    const [comments, setComments] = useState(initialComments);
+    const [comments, setComments] = useState([]);
 
     useEffect(() => {
-        setLikes(initialLikes);
-        setLiked(userLiked);
-        setComments(initialComments);
-    }, [postId]); // Run only when `postId` changes
+        fetchComments();
+    }, []);
+
+    const fetchComments = async () => {
+        const postRef = doc(db, "posts", postId);
+        const postSnap = await getDoc(postRef);
+
+        if (postSnap.exists()) {
+            const postData = postSnap.data();
+            setComments(postData.comments || []);
+        }
+    };
 
     const handleLike = async () => {
         const user = auth.currentUser;
@@ -25,13 +34,13 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
         const postRef = doc(db, "posts", postId);
 
         if (liked) {
-            setLikes((prevLikes) => prevLikes - 1);
+            setLikes(likes - 1);
             setLiked(false);
             await updateDoc(postRef, {
                 likes: arrayRemove(user.uid)
             });
         } else {
-            setLikes((prevLikes) => prevLikes + 1);
+            setLikes(likes + 1);
             setLiked(true);
             await updateDoc(postRef, {
                 likes: arrayUnion(user.uid)
@@ -41,28 +50,28 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
 
     const handleAddComment = async () => {
         if (comment.trim() === '') {
+            alert('Comment cannot be empty');
             return;
         }
 
-        const user = auth.currentUser;
-        if (!user) {
-            return;
+        try {
+            const newComment = {
+                comment,
+                user: auth.currentUser.uid,
+                timestamp: new Date()
+            };
+
+            const postRef = doc(db, "posts", postId);
+            await updateDoc(postRef, {
+                comments: arrayUnion(newComment)
+            });
+
+            setComments([...comments, newComment]);
+            setComment('');
+        } catch (error) {
+            console.error('Error adding comment:', error);
+            alert('Error adding comment:', error.message);
         }
-
-        const postRef = doc(db, "posts", postId);
-        const newComment = {
-            text: comment,
-            userId: user.uid,
-            username: name,
-            timestamp: new Date(),
-        };
-
-        await updateDoc(postRef, {
-            comments: arrayUnion(newComment),
-        });
-
-        setComments([...comments, newComment]);
-        setComment('');
     };
 
     const formattedDate = timestamp ? new Intl.DateTimeFormat('en-US', {
@@ -75,26 +84,24 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
         <View style={styles.outerContainer}>
             <View style={styles.identifierContainer}>
                 <View style={styles.profileArea}>
-                    {profileImageSource?.uri ? (
-                        <Image
-                            style={styles.profileImageStyle}
-                            source={profileImageSource}
-                            resizeMode="cover"
-                        />
-                    ) : (
-                        <View style={styles.profileImagePlaceholder} />
-                    )}
+                    <Image
+                        style={styles.profileImageStyle}
+                        source={profileImageSource && profileImageSource.uri ? { uri: profileImageSource.uri } : null}
+                        resizeMode="cover"
+                    />
                 </View>
                 <Text style={styles.usernameText}>{name}</Text>
             </View>
             <View style={styles.innerContainer}>
-                {postImageSource?.uri ? (
+                {postImageSource && postImageSource.uri ? (
                     <Image
                         style={styles.postImageStyle}
-                        source={postImageSource}
+                        source={{ uri: postImageSource.uri }}
                         resizeMode="cover"
                     />
-                ) : null}
+                ) : (
+                    <Text style={styles.errorText}>Image not available</Text>
+                )}
             </View>
             <Text style={styles.captionText}>{caption}</Text>
             <Text style={styles.dateText}>{formattedDate}</Text>
@@ -109,18 +116,22 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
                 <Text style={styles.likesText}>{likes}</Text>
             </View>
             <View style={styles.commentsContainer}>
-                {comments.map((comment, index) => (
-                    <Text key={index} style={styles.commentText}>{comment.username}: {comment.text}</Text>
+                {comments.map((c, index) => (
+                    <View key={index} style={styles.comment}>
+                        <Text style={styles.commentText}>{c.comment}</Text>
+                    </View>
                 ))}
             </View>
-            <TextInput
-                style={styles.commentInput}
-                value={comment}
-                onChangeText={setComment}
-                placeholder="Add a comment..."
-                placeholderTextColor="#888"
-            />
-            <Button title="Post Comment" onPress={handleAddComment} />
+            <View style={styles.commentContainer}>
+                <TextInput
+                    style={styles.commentInput}
+                    placeholder="Add a comment..."
+                    value={comment}
+                    onChangeText={setComment}
+                    placeholderTextColor="#888"
+                />
+                <Button title="Post" onPress={handleAddComment} />
+            </View>
         </View>
     );
 }
@@ -138,7 +149,7 @@ const styles = StyleSheet.create({
     innerContainer: {
         backgroundColor: 'white',
         width: '100%',
-        aspectRatio: 1, // Keeps the aspect ratio of the image
+        aspectRatio: 1,
         borderRadius: 10,
         justifyContent: 'center',
         alignItems: 'center',
@@ -181,16 +192,14 @@ const styles = StyleSheet.create({
         height: '100%',
         borderRadius: 25,
     },
-    profileImagePlaceholder: {
-        width: '100%',
-        height: '100%',
-        borderRadius: 25,
-        backgroundColor: '#ccc',
-    },
     postImageStyle: {
         width: '100%',
         height: '100%',
         borderRadius: 10,
+    },
+    errorText: {
+        fontSize: 16,
+        color: 'red',
     },
     likesContainer: {
         flexDirection: 'row',
@@ -207,16 +216,31 @@ const styles = StyleSheet.create({
         marginTop: 10,
         paddingHorizontal: 20,
     },
-    commentText: {
-        color: 'white',
-        marginBottom: 5,
-    },
-    commentInput: {
-        width: '90%',
+    comment: {
+        backgroundColor: 'white',
+        borderRadius: 10,
         padding: 10,
-        color: 'white',
+        marginTop: 5,
+    },
+    commentText: {
+        fontSize: 16,
+        color: 'black',
+    },
+    commentContainer: {
+        width: '90%',
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 10,
         backgroundColor: '#333',
         borderRadius: 10,
+        padding: 5,
+    },
+    commentInput: {
+        flex: 1,
+        padding: 10,
+        color: 'white',
+    },
+    deleteButton: {
         marginTop: 10,
     },
 });

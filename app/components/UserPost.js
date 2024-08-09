@@ -1,15 +1,29 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableHighlight, TouchableOpacity, TextInput, Button } from 'react-native';
 import { Video } from 'expo-av';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
-import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
+import { doc, updateDoc, arrayUnion, arrayRemove, getDoc } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
 
-function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided", initialLikes, userLiked, timestamp, initialComments = [], onDelete }) {
+function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided", initialLikes, userLiked, timestamp, onDelete }) {
     const [likes, setLikes] = useState(initialLikes);
     const [liked, setLiked] = useState(userLiked);
     const [comment, setComment] = useState('');
-    const [comments, setComments] = useState(initialComments);
+    const [comments, setComments] = useState([]);
+
+    useEffect(() => {
+        fetchComments();
+    }, []);
+
+    const fetchComments = async () => {
+        const postRef = doc(db, "posts", postId);
+        const postSnap = await getDoc(postRef);
+
+        if (postSnap.exists()) {
+            const postData = postSnap.data();
+            setComments(postData.comments || []);
+        }
+    };
 
     const handleLike = async () => {
         const user = auth.currentUser;
@@ -20,13 +34,13 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
         const postRef = doc(db, "posts", postId);
 
         if (liked) {
-            setLikes(prevLikes => prevLikes - 1);
+            setLikes(likes - 1);
             setLiked(false);
             await updateDoc(postRef, {
                 likes: arrayRemove(user.uid)
             });
         } else {
-            setLikes(prevLikes => prevLikes + 1);
+            setLikes(likes + 1);
             setLiked(true);
             await updateDoc(postRef, {
                 likes: arrayUnion(user.uid)
@@ -52,7 +66,7 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
                 comments: arrayUnion(newComment)
             });
 
-            setComments(prevComments => [...prevComments, newComment]);
+            setComments([...comments, newComment]);
             setComment('');
         } catch (error) {
             console.error('Error adding comment:', error);
@@ -70,32 +84,23 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
         <View style={styles.outerContainer}>
             <View style={styles.identifierContainer}>
                 <View style={styles.profileArea}>
-                    {profileImageSource?.uri ? (
-                        <Image
-                            style={styles.profileImageStyle}
-                            source={profileImageSource}
-                            resizeMode="cover"
-                        />
-                    ) : (
-                        <MaterialCommunityIcons name="account-circle" size={40} color="gray" />
-                    )}
+                    <Image
+                        style={styles.profileImageStyle}
+                        source={profileImageSource && profileImageSource.uri ? { uri: profileImageSource.uri } : null}
+                        resizeMode="cover"
+                    />
                 </View>
                 <Text style={styles.usernameText}>{name}</Text>
             </View>
             <View style={styles.innerContainer}>
-                {mediaType.includes('image') ? (
+                {mediaUrl ? (
                     <Image
                         style={styles.postMediaStyle}
                         source={{ uri: mediaUrl }}
                         resizeMode="cover"
                     />
                 ) : (
-                    <Video
-                        style={styles.postMediaStyle}
-                        source={{ uri: mediaUrl }}
-                        resizeMode="cover"
-                        useNativeControls
-                    />
+                    <Text style={styles.errorText}>Image not available</Text>
                 )}
             </View>
             <Text style={styles.captionText}>{caption}</Text>
@@ -127,12 +132,12 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
                 />
                 <Button title="Post" onPress={handleAddComment} />
             </View>
-            <TouchableOpacity
-                style={styles.deleteButton}
+            <TouchableHighlight
+                style={styles.button}
                 onPress={onDelete}
             >
-                <MaterialCommunityIcons name='delete-circle-outline' size={60} color='red' />
-            </TouchableOpacity>
+                <MaterialCommunityIcons name='delete-circle-outline' size={60} color='red' margin={0} />
+            </TouchableHighlight>
         </View>
     );
 }
@@ -150,7 +155,7 @@ const styles = StyleSheet.create({
     innerContainer: {
         backgroundColor: 'white',
         width: '100%',
-        aspectRatio: 1, // Keeps the aspect ratio of the image
+        aspectRatio: 1,
         borderRadius: 10,
         justifyContent: 'center',
         alignItems: 'center',
@@ -197,6 +202,10 @@ const styles = StyleSheet.create({
         width: '100%',
         height: '100%',
         borderRadius: 10,
+    },
+    errorText: {
+        fontSize: 16,
+        color: 'red',
     },
     likesContainer: {
         flexDirection: 'row',
