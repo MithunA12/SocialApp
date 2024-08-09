@@ -3,7 +3,6 @@ import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button } fr
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { doc, updateDoc, arrayUnion, arrayRemove, getDoc } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
-import colors from '../config/colors';
 
 function Post({ postId, postImageSource, profileImageSource, name, caption, initialLikes, userLiked, timestamp }) {
     const [likes, setLikes] = useState(initialLikes);
@@ -21,7 +20,16 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
 
         if (postSnap.exists()) {
             const postData = postSnap.data();
-            setComments(postData.comments || []);
+            const commentsWithUsernames = await Promise.all(
+                (postData.comments || []).map(async (comment) => {
+                    const userSnap = await getDoc(doc(db, "users", comment.user));
+                    return {
+                        ...comment,
+                        username: userSnap.exists() ? userSnap.data().username : 'Unknown User',
+                    };
+                })
+            );
+            setComments(commentsWithUsernames);
         }
     };
 
@@ -55,9 +63,10 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
         }
 
         try {
+            const user = auth.currentUser;
             const newComment = {
                 comment,
-                user: auth.currentUser.uid,
+                user: user.uid,
                 timestamp: new Date()
             };
 
@@ -66,7 +75,10 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
                 comments: arrayUnion(newComment)
             });
 
-            setComments([...comments, newComment]);
+            const userSnap = await getDoc(doc(db, "users", user.uid));
+            const username = userSnap.exists() ? userSnap.data().username : 'Unknown User';
+
+            setComments([...comments, { ...newComment, username }]);
             setComment('');
         } catch (error) {
             console.error('Error adding comment:', error);
@@ -118,6 +130,7 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
             <View style={styles.commentsContainer}>
                 {comments.map((c, index) => (
                     <View key={index} style={styles.comment}>
+                        <Text style={styles.commentUsername}>{c.username}</Text>
                         <Text style={styles.commentText}>{c.comment}</Text>
                     </View>
                 ))}
@@ -219,12 +232,18 @@ const styles = StyleSheet.create({
     comment: {
         backgroundColor: 'white',
         borderRadius: 10,
-        padding: 10,
+        padding: 5,
         marginTop: 5,
     },
-    commentText: {
-        fontSize: 16,
+    commentUsername: {
+        fontWeight: 'bold',
         color: 'black',
+        fontSize: 14, // Adjusted size for username
+    },
+    commentText: {
+        fontSize: 14,
+        color: 'black',
+        marginTop: 2, // Remove margin if there's extra space
     },
     commentContainer: {
         width: '90%',
@@ -239,9 +258,6 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 10,
         color: 'white',
-    },
-    deleteButton: {
-        marginTop: 10,
     },
 });
 

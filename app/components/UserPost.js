@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button, TouchableHighlight } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { doc, updateDoc, arrayUnion, arrayRemove, getDoc } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
@@ -20,7 +20,16 @@ function UserPost({ postId, postImageSource, profileImageSource, name, caption, 
 
         if (postSnap.exists()) {
             const postData = postSnap.data();
-            setComments(postData.comments || []);
+            const commentsWithUsernames = await Promise.all(
+                (postData.comments || []).map(async (comment) => {
+                    const userSnap = await getDoc(doc(db, "users", comment.user));
+                    return {
+                        ...comment,
+                        username: userSnap.exists() ? userSnap.data().username : 'Unknown User',
+                    };
+                })
+            );
+            setComments(commentsWithUsernames);
         }
     };
 
@@ -54,9 +63,10 @@ function UserPost({ postId, postImageSource, profileImageSource, name, caption, 
         }
 
         try {
+            const user = auth.currentUser;
             const newComment = {
                 comment,
-                user: auth.currentUser.uid,
+                user: user.uid,
                 timestamp: new Date()
             };
 
@@ -65,7 +75,10 @@ function UserPost({ postId, postImageSource, profileImageSource, name, caption, 
                 comments: arrayUnion(newComment)
             });
 
-            setComments([...comments, newComment]);
+            const userSnap = await getDoc(doc(db, "users", user.uid));
+            const username = userSnap.exists() ? userSnap.data().username : 'Unknown User';
+
+            setComments([...comments, { ...newComment, username }]);
             setComment('');
         } catch (error) {
             console.error('Error adding comment:', error);
@@ -117,6 +130,7 @@ function UserPost({ postId, postImageSource, profileImageSource, name, caption, 
             <View style={styles.commentsContainer}>
                 {comments.map((c, index) => (
                     <View key={index} style={styles.comment}>
+                        <Text style={styles.commentUsername}>{c.username}</Text>
                         <Text style={styles.commentText}>{c.comment}</Text>
                     </View>
                 ))}
@@ -131,17 +145,9 @@ function UserPost({ postId, postImageSource, profileImageSource, name, caption, 
                 />
                 <Button title="Post" onPress={handleAddComment} />
             </View>
-            {/* {onDelete && (
-                <TouchableOpacity onPress={onDelete} style={styles.deleteButton}>
-                    <Text style={{ color: 'red' }}>Delete Post</Text>
-                </TouchableOpacity>
-            )} */}
-            <TouchableHighlight
-                style={styles.button}
-                onPress={onDelete}
-            >
-                <MaterialCommunityIcons name='delete-circle-outline' size={60} color='red' margin={0} />
-            </TouchableHighlight>
+            <TouchableOpacity onPress={onDelete}>
+                <MaterialCommunityIcons name="trash-can-outline" size={50} color="red" />
+            </TouchableOpacity>
         </View>
     );
 }
@@ -231,6 +237,10 @@ const styles = StyleSheet.create({
         borderRadius: 10,
         padding: 10,
         marginTop: 5,
+    },
+    commentUsername: {
+        fontWeight: 'bold',
+        marginBottom: 5,
     },
     commentText: {
         fontSize: 16,
