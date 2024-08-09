@@ -1,19 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, Image, TouchableHighlight, TouchableOpacity, TextInput, Button, Alert } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button } from 'react-native';
 import { Video } from 'expo-av';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { doc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
 
-function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided", initialLikes, userLiked, timestamp, onDelete }) {
+function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "John Doe", caption = "No Caption Provided", initialLikes, userLiked, timestamp, initialComments = [], onDelete }) {
     const [likes, setLikes] = useState(initialLikes);
     const [liked, setLiked] = useState(userLiked);
     const [comment, setComment] = useState('');
-
-    useEffect(() => {
-        setLikes(initialLikes);
-        setLiked(userLiked);
-    }, [initialLikes, userLiked]);
+    const [comments, setComments] = useState(initialComments);
 
     const handleLike = async () => {
         const user = auth.currentUser;
@@ -24,13 +20,13 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
         const postRef = doc(db, "posts", postId);
 
         if (liked) {
-            setLikes(likes - 1);
+            setLikes(prevLikes => prevLikes - 1);
             setLiked(false);
             await updateDoc(postRef, {
                 likes: arrayRemove(user.uid)
             });
         } else {
-            setLikes(likes + 1);
+            setLikes(prevLikes => prevLikes + 1);
             setLiked(true);
             await updateDoc(postRef, {
                 likes: arrayUnion(user.uid)
@@ -45,15 +41,18 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
         }
 
         try {
+            const newComment = {
+                comment,
+                user: auth.currentUser.uid,
+                timestamp: new Date()
+            };
+
             const postRef = doc(db, "posts", postId);
             await updateDoc(postRef, {
-                comments: arrayUnion({
-                    comment,
-                    user: auth.currentUser.uid,
-                    timestamp: new Date()
-                })
+                comments: arrayUnion(newComment)
             });
-            alert('Comment added successfully');
+
+            setComments(prevComments => [...prevComments, newComment]);
             setComment('');
         } catch (error) {
             console.error('Error adding comment:', error);
@@ -71,11 +70,15 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
         <View style={styles.outerContainer}>
             <View style={styles.identifierContainer}>
                 <View style={styles.profileArea}>
-                    <Image
-                        style={styles.profileImageStyle}
-                        source={profileImageSource}
-                        resizeMode="cover"
-                    />
+                    {profileImageSource?.uri ? (
+                        <Image
+                            style={styles.profileImageStyle}
+                            source={profileImageSource}
+                            resizeMode="cover"
+                        />
+                    ) : (
+                        <MaterialCommunityIcons name="account-circle" size={40} color="gray" />
+                    )}
                 </View>
                 <Text style={styles.usernameText}>{name}</Text>
             </View>
@@ -107,48 +110,57 @@ function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name = "Joh
                 </TouchableOpacity>
                 <Text style={styles.likesText}>{likes}</Text>
             </View>
-            <TouchableHighlight
-                style={styles.button}
-                onPress={onDelete}
-            >
-                <MaterialCommunityIcons name='delete-circle-outline' size={60} color='red' margin={0} />
-            </TouchableHighlight>
+            <View style={styles.commentsContainer}>
+                {comments.map((c, index) => (
+                    <View key={index} style={styles.comment}>
+                        <Text style={styles.commentText}>{c.comment}</Text>
+                    </View>
+                ))}
+            </View>
             <View style={styles.commentContainer}>
                 <TextInput
                     style={styles.commentInput}
                     placeholder="Add a comment..."
                     value={comment}
                     onChangeText={setComment}
+                    placeholderTextColor="#888"
                 />
                 <Button title="Post" onPress={handleAddComment} />
             </View>
+            <TouchableOpacity
+                style={styles.deleteButton}
+                onPress={onDelete}
+            >
+                <MaterialCommunityIcons name='delete-circle-outline' size={60} color='red' />
+            </TouchableOpacity>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     outerContainer: {
-        width: '95%',
+        width: '100%',
         backgroundColor: 'black',
         justifyContent: 'flex-start',
         alignItems: 'center',
         borderRadius: 15,
         marginBottom: 10,
-        paddingBottom: 10, // Adjust to create space for delete button
+        paddingBottom: 10,
     },
     innerContainer: {
         backgroundColor: 'white',
-        width: '90%',
+        width: '100%',
+        aspectRatio: 1, // Keeps the aspect ratio of the image
         borderRadius: 10,
-        justifyContent: 'center', // Centers the image vertically within the container
-        alignItems: 'center', // Centers the image horizontally within the container
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     identifierContainer: {
         flexDirection: 'row',
         width: '100%',
         height: 60,
-        alignSelf: 'flex-start',
-        paddingLeft: 20
+        alignItems: 'center',
+        paddingLeft: 20,
     },
     captionText: {
         fontSize: 20,
@@ -168,23 +180,23 @@ const styles = StyleSheet.create({
         fontSize: 20,
         color: 'white',
         marginLeft: 10,
-        alignSelf: 'center',
     },
     profileArea: {
         backgroundColor: 'gray',
-        height: '80%',
-        width: '15%',
-        borderRadius: 100,
-        alignSelf: 'center'
-    },
-    postMediaStyle: {
-        width: '100%',
-        height: 300, // Adjust the height as needed
+        height: 50,
+        width: 50,
+        borderRadius: 25,
+        alignSelf: 'center',
     },
     profileImageStyle: {
         width: '100%',
         height: '100%',
-        borderRadius: 100,
+        borderRadius: 25,
+    },
+    postMediaStyle: {
+        width: '100%',
+        height: '100%',
+        borderRadius: 10,
     },
     likesContainer: {
         flexDirection: 'row',
@@ -196,31 +208,37 @@ const styles = StyleSheet.create({
         color: 'white',
         marginLeft: 10,
     },
-    deleteButton: {
-        backgroundColor: 'red',
-        padding: 10,
-        borderRadius: 5,
+    commentsContainer: {
+        width: '100%',
         marginTop: 10,
+        paddingHorizontal: 20,
     },
-    deleteButtonText: {
-        color: 'white',
-        fontWeight: 'bold',
+    comment: {
+        backgroundColor: 'white',
+        borderRadius: 10,
+        padding: 10,
+        marginTop: 5,
+    },
+    commentText: {
+        fontSize: 16,
+        color: 'black',
     },
     commentContainer: {
         width: '90%',
         flexDirection: 'row',
         alignItems: 'center',
         marginTop: 10,
-        backgroundColor: 'white',
+        backgroundColor: '#333',
         borderRadius: 10,
         padding: 5,
     },
     commentInput: {
         flex: 1,
         padding: 10,
-        borderWidth: 1,
-        borderColor: 'gray',
-        borderRadius: 5,
+        color: 'white',
+    },
+    deleteButton: {
+        marginTop: 10,
     },
 });
 
