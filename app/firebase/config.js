@@ -1,5 +1,5 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, initializeAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, getReactNativePersistence } from "firebase/auth";
+import { getAuth, initializeAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, getReactNativePersistence, sendPasswordResetEmail } from "firebase/auth";
 import { getFirestore, doc, setDoc, getDoc, collection, addDoc, query, where, getDocs, updateDoc, arrayUnion } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -183,4 +183,4 @@ const addComment = async (postId, comment) => {
     }
 };
 
-export { app, auth, db, storage, registerUser, loginUser, getUserDocumentData, addUserDocument, uploadProfilePicture, uploadMedia, createPost, addComment, usernameExists };
+export { app, auth, db, storage, registerUser, loginUser, getUserDocumentData, addUserDocument, uploadProfilePicture, uploadMedia, createPost, addComment, usernameExists, sendPasswordResetEmail };

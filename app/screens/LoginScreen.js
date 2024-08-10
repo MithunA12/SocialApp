@@ -1,20 +1,14 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, Button, Alert } from 'react-native';
-import { registerUser, loginUser } from '../firebase/config'; // Importing the authentication methods
+import { StyleSheet, Text, View, TextInput, Button, Alert, TouchableOpacity } from 'react-native';
+import { registerUser, loginUser, auth, sendPasswordResetEmail } from '../firebase/config';
 import IconTextButton from '../components/IconTextButton';
 
 export default function LoginScreen({ navigation }) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
 
-    const handleSignUp = async () => {
-        try {
-            // await registerUser(email, password);
-            // Alert.alert('Sign up successful!');
-            navigation.navigate("Sign Up");
-        } catch (error) {
-            Alert.alert('Sign up failed!', error.message);
-        }
+    const handleSignUp = () => {
+        navigation.navigate("Sign Up");
     };
 
     const handleSignIn = async () => {
@@ -24,6 +18,20 @@ export default function LoginScreen({ navigation }) {
             navigation.navigate("Main");
         } catch (error) {
             Alert.alert('Sign in failed!', error.message);
+        }
+    };
+
+    const handlePasswordReset = async () => {
+        if (!email) {
+            Alert.alert('Please enter your email address first.');
+            return;
+        }
+
+        try {
+            await sendPasswordResetEmail(auth, email);
+            Alert.alert('Password reset email sent!');
+        } catch (error) {
+            Alert.alert('Error', error.message);
         }
     };
 
@@ -52,6 +60,10 @@ export default function LoginScreen({ navigation }) {
                 <IconTextButton title="Sign Up" onPress={handleSignUp} name={"login"} size={30} color='white' backgroundColor={"black"} />
                 <IconTextButton title="Sign In" onPress={handleSignIn} name={"account-plus"} size={30} color='white' backgroundColor={"black"} />
             </View>
+
+            <TouchableOpacity onPress={handlePasswordReset}>
+                <Text style={styles.resetText}>Forgot Password?</Text>
+            </TouchableOpacity>
         </View>
     );
 }
@@ -75,5 +87,10 @@ const styles = StyleSheet.create({
         flexDirection: 'row',
         justifyContent: 'space-around',
         width: '80%',
+    },
+    resetText: {
+        color: 'blue',
+        marginTop: 10,
+        textDecorationLine: 'underline',
     },
 });
