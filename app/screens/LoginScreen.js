@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, Button, Alert, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Button, Alert, TouchableOpacity, Image } from 'react-native';
 import { registerUser, loginUser, auth, sendPasswordResetEmail } from '../firebase/config';
 import IconTextButton from '../components/IconTextButton';
 
@@ -37,6 +37,7 @@ export default function LoginScreen({ navigation }) {
 
     return (
         <View style={styles.container}>
+            <Image style={styles.logo} source={require('../assets/logo_2.png')} />
             <TextInput
                 style={styles.input}
                 onChangeText={setEmail}
@@ -82,6 +83,11 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         marginBottom: 20,
         paddingHorizontal: 10,
+    },
+    logo: {
+        width: 250,  // Adjust width as needed
+        height: 250, // Adjust height as needed
+        marginBottom: 30, // Space between logo and inputs
     },
     buttonContainer: {
         flexDirection: 'row',
