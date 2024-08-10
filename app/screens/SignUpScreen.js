@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, Alert } from 'react-native';
+import { StyleSheet, Text, View, TextInput, Alert, Image } from 'react-native';
 import { registerUser } from '../firebase/config'; // Importing the authentication methods
 import IconTextButton from '../components/IconTextButton';
 
@@ -21,6 +21,7 @@ export default function SignUpScreen({ navigation }) {
 
     return (
         <View style={styles.container}>
+            <Image style={styles.logo} source={require('../assets/logo_2.png')} />
             <TextInput
                 style={styles.input}
                 onChangeText={setName}
@@ -69,6 +70,10 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         alignItems: 'center',
         justifyContent: 'center',
+    },
+    logo: {
+        width: 250,
+        height: 250,
     },
     input: {
         height: 40,
