@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View, TextInput, Button, Alert, TouchableOpacity, Image } from 'react-native';
 import { registerUser, loginUser, auth, sendPasswordResetEmail } from '../firebase/config';
 import IconTextButton from '../components/IconTextButton';
+import colors from '../config/colors';
 
 export default function LoginScreen({ navigation }) {
     const [email, setEmail] = useState('');
@@ -45,8 +46,9 @@ export default function LoginScreen({ navigation }) {
                 keyboardType="email-address"
                 autoCapitalize="none"
                 placeholder='Email'
-                borderColor="black"
                 borderRadius={7}
+                placeholderTextColor={colors.dark.inverseSurface}
+                
             />
             <TextInput
                 style={styles.input}
@@ -54,8 +56,8 @@ export default function LoginScreen({ navigation }) {
                 value={password}
                 secureTextEntry
                 placeholder='Password'
-                borderColor="black"
                 borderRadius={7}
+                placeholderTextColor={colors.dark.inverseSurface}
             />
             <View style={styles.buttonContainer}>
                 <IconTextButton title="Sign Up" onPress={handleSignUp} name={"login"} size={30} color='white' backgroundColor={"black"} />
@@ -72,17 +74,19 @@ export default function LoginScreen({ navigation }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: colors.dark.onPrimary,
         alignItems: 'center',
         justifyContent: 'center',
     },
     input: {
         height: 40,
         width: '80%',
-        borderColor: 'gray',
+        borderColor: 'black',
         borderWidth: 1,
         marginBottom: 20,
         paddingHorizontal: 10,
+        color: 'white',
+        borderColor: colors.dark.secondaryFixed,
     },
     logo: {
         width: 250,  // Adjust width as needed
@@ -95,8 +99,9 @@ const styles = StyleSheet.create({
         width: '80%',
     },
     resetText: {
-        color: 'blue',
+        color: colors.dark.secondaryFixed,
         marginTop: 10,
         textDecorationLine: 'underline',
+        color: colors.dark.tertiaryFixedDim
     },
 });

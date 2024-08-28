@@ -4,7 +4,7 @@ import colors from '../config/colors';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 
 function IconTextButton({ title = "0", onPress,
-    color = colors.darkpurple, name = "food", size = 20, backgroundColor, width = 120 }) {
+    color = colors.light.primary, name = "food", size = 20, backgroundColor, width = 120 }) {
     return (
         <TouchableHighlight
             style={[styles.button, { backgroundColor: backgroundColor, width: width }]}
