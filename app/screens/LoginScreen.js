@@ -60,8 +60,10 @@ export default function LoginScreen({ navigation }) {
                 placeholderTextColor={colors.dark.inverseSurface}
             />
             <View style={styles.buttonContainer}>
-                <IconTextButton title="Sign Up" onPress={handleSignUp} name={"login"} size={30} color='white' backgroundColor={"black"} />
-                <IconTextButton title="Sign In" onPress={handleSignIn} name={"account-plus"} size={30} color='white' backgroundColor={"black"} />
+                <IconTextButton title="Sign Up" onPress={handleSignUp} name={"login"} size={30} color='black' 
+                backgroundColor={colors.dark.onBackground} />
+                <IconTextButton title="Sign In" onPress={handleSignIn} name={"account-plus"} size={30} color='black' 
+                backgroundColor={colors.dark.onBackground} />
             </View>
 
             <TouchableOpacity onPress={handlePasswordReset}>
@@ -74,7 +76,7 @@ export default function LoginScreen({ navigation }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: colors.dark.onPrimary,
+        backgroundColor: colors.dark.background,
         alignItems: 'center',
         justifyContent: 'center',
     },
@@ -85,13 +87,12 @@ const styles = StyleSheet.create({
         borderWidth: 1,
         marginBottom: 20,
         paddingHorizontal: 10,
-        color: 'white',
-        borderColor: colors.dark.secondaryFixed,
+        borderColor: colors.dark.onBackground,
     },
     logo: {
-        width: 250,  // Adjust width as needed
-        height: 250, // Adjust height as needed
-        marginBottom: 30, // Space between logo and inputs
+        width: 250,  
+        height: 250, 
+        marginBottom: 30, 
     },
     buttonContainer: {
         flexDirection: 'row',
@@ -99,9 +100,8 @@ const styles = StyleSheet.create({
         width: '80%',
     },
     resetText: {
-        color: colors.dark.secondaryFixed,
         marginTop: 10,
         textDecorationLine: 'underline',
-        color: colors.dark.tertiaryFixedDim
+        color: colors.dark.tertiaryFixedDim,
     },
 });

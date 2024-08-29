@@ -64,11 +64,11 @@ export default function Index() {
         <Stack.Screen
           name="Login"
           component={LoginScreen}
-          options={{ title: 'Login' }} />
+          options={{ title: 'Login', headerShown: false}} />
         <Stack.Screen
           name="Sign Up"
           component={SignUpScreen}
-          options={{ title: 'Sign Up' }} />
+          options={{ title: 'Sign Up', headerShown: false}} />
         <Stack.Screen
           name="Main"
           component={MainTabNavigator}
@@ -76,7 +76,7 @@ export default function Index() {
         <Stack.Screen
           name="User Profile"
           component={UserProfileScreen}
-          options={{ title: 'Profile' }} />
+          options={{ title: 'Profile'}} />
       </Stack.Navigator>
     </NavigationContainer>
   );
