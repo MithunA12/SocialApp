@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { collection, onSnapshot, doc, getDoc } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
 import Post from '../components/Post';
+import colors from '../config/colors';
 
 export default function HomeScreen({ navigation }) {
     const [posts, setPosts] = useState([]);
@@ -81,11 +82,13 @@ export default function HomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
     container: {
-        margin: 10,
-        marginTop: 20,
+        paddingHorizontal: 0,
         alignItems: 'center',
+        justifyContent: 'center',
         flex: 1,
-        width: '100%'
+        width: '95%',
+        backgroundColor: colors.dark.background,
+        color: colors.dark.background,
     },
     text: {
         fontSize: 22,

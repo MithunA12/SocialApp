@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import React from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -21,27 +22,14 @@ function MainTabNavigator() {
       screenOptions={({ route }) => ({
         tabBarIcon: ({ focused, color, size }) => {
           let iconName;
-          // this will specific which icon to use for each tab
-          // the outline is the 'empty' one for when its NOT selected
           if (route.name === 'Home') {
-            iconName = focused
-              ? 'home'
-              : 'home-outline';
-          }
-          else if (route.name === 'Profile') {
-            iconName = focused
-              ? 'account-circle'
-              : 'account-circle-outline'
-          }
-          else if (route.name === 'Create Post') {
-            iconName = focused
-              ? 'plus-box'
-              : 'plus-box-outline'
-          }
-          else if (route.name === 'Search') {
-            iconName = focused
-              ? 'feature-search'
-              : 'feature-search-outline'
+            iconName = focused ? 'home' : 'home-outline';
+          } else if (route.name === 'Profile') {
+            iconName = focused ? 'account-circle' : 'account-circle-outline';
+          } else if (route.name === 'Create Post') {
+            iconName = focused ? 'plus-box' : 'plus-box-outline';
+          } else if (route.name === 'Search') {
+            iconName = focused ? 'feature-search' : 'feature-search-outline';
           }
           return <MaterialCommunityIcons name={iconName} size={26} color='black' />
         },
@@ -59,25 +47,27 @@ function MainTabNavigator() {
 
 export default function Index() {
   return (
-    <NavigationContainer independent={true}>
-      <Stack.Navigator initialRouteName='Login'>
-        <Stack.Screen
-          name="Login"
-          component={LoginScreen}
-          options={{ title: 'Login', headerShown: false}} />
-        <Stack.Screen
-          name="Sign Up"
-          component={SignUpScreen}
-          options={{ title: 'Sign Up', headerShown: false}} />
-        <Stack.Screen
-          name="Main"
-          component={MainTabNavigator}
-          options={{ headerShown: false }} />
-        <Stack.Screen
-          name="User Profile"
-          component={UserProfileScreen}
-          options={{ title: 'Profile'}} />
-      </Stack.Navigator>
-    </NavigationContainer>
+    <SafeAreaProvider>
+      <NavigationContainer independent={true}>
+        <Stack.Navigator initialRouteName='Login'>
+          <Stack.Screen
+            name="Login"
+            component={LoginScreen}
+            options={{ title: 'Login', headerShown: false }} />
+          <Stack.Screen
+            name="Sign Up"
+            component={SignUpScreen}
+            options={{ title: 'Sign Up', headerShown: false }} />
+          <Stack.Screen
+            name="Main"
+            component={MainTabNavigator}
+            options={{ headerShown: false }} />
+          <Stack.Screen
+            name="User Profile"
+            component={UserProfileScreen}
+            options={{ title: 'Profile' }} />
+        </Stack.Navigator>
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
 }
