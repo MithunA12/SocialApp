@@ -4,6 +4,8 @@ import * as ImagePicker from 'expo-image-picker';
 import { Video } from 'expo-av';
 import * as FileSystem from 'expo-file-system';
 import { uploadMedia, createPost, auth } from '../firebase/config';
+import colors from '../config/colors';
+import IconTextButton from '../components/IconTextButton';
 
 export default function CreatePostScreen({ navigation }) {
     const [media, setMedia] = useState(null);
@@ -73,7 +75,8 @@ export default function CreatePostScreen({ navigation }) {
 
     return (
         <View style={styles.container}>
-            <Button title="Pick an image or video" onPress={pickMedia} />
+            <IconTextButton title="Pick an Image/Video" onPress={pickMedia} name={"image"} size={30} width={215} color="black"
+                backgroundColor={colors.dark.onBackground} />
             {media && (
                 mediaType.includes('image') ? (
                     <Image source={{ uri: media.uri }} style={styles.mediaPreview} />
@@ -92,22 +95,24 @@ export default function CreatePostScreen({ navigation }) {
             )}
             <TextInput
                 style={styles.input}
-                placeholder="Type your caption..."
+                placeholder="Type your caption!"
                 value={caption}
                 onChangeText={setCaption}
+                placeholderTextColor={colors.dark.inverseSurface}
             />
-            <Button title="Submit Post" onPress={handleSubmit} />
+            <IconTextButton title="Post" onPress={handleSubmit} name={"publish"} size={30} width={100} color="black"
+                backgroundColor={colors.dark.onBackground} />
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     container: {
-        margin: 10,
-        marginTop: 10,
         alignItems: 'center',
         flex: 1,
-        width: '100%'
+        width: '100%',
+        paddingTop: 10,
+        backgroundColor: colors.dark.background,
     },
     mediaPreview: {
         width: 200,
@@ -117,14 +122,15 @@ const styles = StyleSheet.create({
     input: {
         height: 40,
         width: '80%',
-        borderColor: 'gray',
+        borderColor: colors.dark.onBackground,
         borderWidth: 1,
         marginBottom: 20,
         paddingHorizontal: 10,
+        borderRadius: 10,
     },
     text: {
         fontSize: 22,
-        color: 'black',
+        color: colors.dark.inverseSurface,
         alignSelf: 'center',
     },
 });

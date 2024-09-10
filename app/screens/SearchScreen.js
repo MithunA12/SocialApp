@@ -3,6 +3,7 @@ import { StyleSheet, Text, View, FlatList, TouchableOpacity, Image } from 'react
 import { SearchBar } from 'react-native-elements';
 import { collection, query, where, onSnapshot } from 'firebase/firestore';
 import { db } from '../firebase/config';
+import colors from '../config/colors';
 
 export default function SearchScreen({ navigation }) {
     const [search, setSearch] = useState('');
@@ -59,24 +60,24 @@ export default function SearchScreen({ navigation }) {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#fff',
+        backgroundColor: colors.dark.background,
     },
     searchContainer: {
-        backgroundColor: '#fff',
+        backgroundColor: colors.dark.background,
         borderBottomColor: 'transparent',
         borderTopColor: 'transparent',
         paddingHorizontal: 10,
         paddingTop: 10,
     },
     searchInputContainer: {
-        backgroundColor: '#e9e9e9',
+        backgroundColor: colors.dark.inverseSurface,
     },
     userContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         padding: 10,
         borderBottomWidth: 1,
-        borderBottomColor: '#e9e9e9',
+        borderBottomColor: colors.dark.primary,
     },
     profileImage: {
         width: 40,
@@ -86,5 +87,6 @@ const styles = StyleSheet.create({
     },
     usernameText: {
         fontSize: 16,
+        color: colors.dark.inverseSurface,
     },
 });

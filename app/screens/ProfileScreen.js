@@ -6,6 +6,7 @@ import { collection, query, where, onSnapshot, deleteDoc, doc, getDoc } from 'fi
 import { ref, deleteObject } from 'firebase/storage';
 import UserPost from '../components/UserPost';
 import IconTextButton from '../components/IconTextButton';
+import colors from '../config/colors';
 
 export default function ProfileScreen({ navigation }) {
     const [profileImage, setProfileImage] = useState(null);
@@ -204,11 +205,13 @@ export default function ProfileScreen({ navigation }) {
 
 const styles = StyleSheet.create({
     container: {
-        margin: 10,
-        marginTop: 20,
         alignItems: 'center',
         flex: 1,
-        width: '100%'
+        width: '100%',
+        paddingTop: 10,
+        paddingRight: 10,
+        paddingLeft: 10,
+        backgroundColor: colors.dark.background,
     },
     image: {
         width: 100,
@@ -218,12 +221,12 @@ const styles = StyleSheet.create({
     },
     usernameText: {
         fontSize: 22,
-        color: 'black',
+        color: colors.dark.inverseSurface,
         alignSelf: 'center',
     },
     nameText: {
         fontSize: 18,
-        color: 'grey',
+        color: colors.dark.primary,
         alignSelf: 'center',
         marginVertical: 10,
     },

@@ -82,13 +82,14 @@ export default function HomeScreen({ navigation }) {
 
 const styles = StyleSheet.create({
     container: {
-        paddingHorizontal: 0,
+        paddingRight: 10,
+        paddingLeft: 10,
+        paddingTop: 15,
         alignItems: 'center',
         justifyContent: 'center',
         flex: 1,
-        width: '95%',
+        width: '100%',
         backgroundColor: colors.dark.background,
-        color: colors.dark.background,
     },
     text: {
         fontSize: 22,

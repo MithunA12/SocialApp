@@ -88,7 +88,6 @@ const styles = StyleSheet.create({
     input: {
         height: 40,
         width: '80%',
-        borderColor: 'black',
         borderWidth: 1,
         marginBottom: 20,
         paddingHorizontal: 10,
