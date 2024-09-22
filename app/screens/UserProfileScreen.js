@@ -138,9 +138,9 @@ const styles = StyleSheet.create({
     container: {
         flex: 1,
         alignItems: 'center',
-        marginTop: 20,
         justifyContent: 'center',
         backgroundColor: colors.dark.background,
+        paddingTop: 15,
     },
     profileImage: {
         width: 100,
