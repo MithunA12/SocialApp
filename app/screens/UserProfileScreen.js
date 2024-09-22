@@ -4,6 +4,7 @@ import { collection, query, where, onSnapshot, getDoc, doc, updateDoc, arrayUnio
 import { Button } from 'react-native-elements';
 import { db, auth } from '../firebase/config';
 import Post from '../components/Post';
+import colors from '../config/colors';
 
 export default function UserProfileScreen({ route }) {
     const { userId } = route.params;
@@ -102,6 +103,7 @@ export default function UserProfileScreen({ route }) {
         <View style={styles.container}>
             <Text style={styles.username}>{userData.username}</Text>
             <Image source={{ uri: userData.uri }} style={styles.profileImage} />
+            <Text style={styles.nameText}>{userData.name}</Text>
             <Text style={styles.followersText}>{followersCount} Followers</Text>
             {userId !== auth.currentUser.uid && (
                 <Button
@@ -138,6 +140,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginTop: 20,
         justifyContent: 'center',
+        backgroundColor: colors.dark.background,
     },
     profileImage: {
         width: 100,
@@ -148,16 +151,25 @@ const styles = StyleSheet.create({
     username: {
         fontSize: 22,
         fontWeight: 'bold',
+        color: colors.dark.inverseSurface,
+    },
+    nameText: {
+        fontSize: 18,
+        color: colors.dark.primary,
+        alignSelf: 'center',
+        marginVertical: 10,
     },
     followersText: {
         fontSize: 16,
         marginVertical: 5,
+        color: colors.dark.inverseSurface,
     },
     followButton: {
-        backgroundColor: '#1DA1F2',
+        backgroundColor: "black",
         borderRadius: 5,
         paddingHorizontal: 20,
         paddingVertical: 10,
         marginBottom: 20,
+        borderRadius: 6,
     },
 });
