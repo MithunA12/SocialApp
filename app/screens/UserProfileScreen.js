@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, Image, FlatList, Alert } from 'react-native';
-import { collection, query, where, onSnapshot, getDoc, doc } from 'firebase/firestore';
+import { collection, query, where, onSnapshot, getDoc, doc, updateDoc, arrayUnion, arrayRemove } from 'firebase/firestore';
+import { Button } from 'react-native-elements';
 import { db, auth } from '../firebase/config';
 import Post from '../components/Post';
 
@@ -8,6 +9,8 @@ export default function UserProfileScreen({ route }) {
     const { userId } = route.params;
     const [userData, setUserData] = useState(null);
     const [userPosts, setUserPosts] = useState([]);
+    const [isFollowing, setIsFollowing] = useState(false);
+    const [followersCount, setFollowersCount] = useState(0);
 
     useEffect(() => {
         const fetchUserData = async () => {
@@ -15,7 +18,11 @@ export default function UserProfileScreen({ route }) {
                 const userDocRef = doc(db, 'users', userId);
                 const userDocSnapshot = await getDoc(userDocRef);
                 if (userDocSnapshot.exists()) {
-                    setUserData(userDocSnapshot.data());
+                    const data = userDocSnapshot.data();
+                    setUserData(data);
+                    setFollowersCount(data.followers?.length || 0);
+                    const currentUserId = auth.currentUser.uid;
+                    setIsFollowing(data.followers?.includes(currentUserId));
                 } else {
                     Alert.alert('Error', 'User not found');
                 }
@@ -43,6 +50,46 @@ export default function UserProfileScreen({ route }) {
         }
     }, [userId]);
 
+    const handleFollowToggle = async () => {
+        const currentUserId = auth.currentUser.uid;
+        const profileUserId = userId;
+
+        if (currentUserId === profileUserId) {
+            Alert.alert('Error', 'You cannot follow yourself.');
+            return;
+        }
+
+        try {
+            const currentUserRef = doc(db, 'users', currentUserId);
+            const profileUserRef = doc(db, 'users', profileUserId);
+
+            if (isFollowing) {
+                // Unfollow logic
+                await updateDoc(currentUserRef, {
+                    following: arrayRemove(profileUserId)
+                });
+                await updateDoc(profileUserRef, {
+                    followers: arrayRemove(currentUserId)
+                });
+                setIsFollowing(false);
+                setFollowersCount(followersCount - 1);
+            } else {
+                // Follow logic
+                await updateDoc(currentUserRef, {
+                    following: arrayUnion(profileUserId)
+                });
+                await updateDoc(profileUserRef, {
+                    followers: arrayUnion(currentUserId)
+                });
+                setIsFollowing(true);
+                setFollowersCount(followersCount + 1);
+            }
+        } catch (error) {
+            console.error('Error updating follow status:', error);
+            Alert.alert('Error', 'Something went wrong while updating follow status.');
+        }
+    };
+
     if (!userData) {
         return (
             <View style={styles.container}>
@@ -55,6 +102,14 @@ export default function UserProfileScreen({ route }) {
         <View style={styles.container}>
             <Text style={styles.username}>{userData.username}</Text>
             <Image source={{ uri: userData.uri }} style={styles.profileImage} />
+            <Text style={styles.followersText}>{followersCount} Followers</Text>
+            {userId !== auth.currentUser.uid && (
+                <Button
+                    title={isFollowing ? 'Unfollow' : 'Follow'}
+                    onPress={handleFollowToggle}
+                    buttonStyle={styles.followButton}
+                />
+            )}
             <FlatList
                 width='100%'
                 data={userPosts}
@@ -88,10 +143,21 @@ const styles = StyleSheet.create({
         width: 100,
         height: 100,
         borderRadius: 50,
-        marginVertical: 20,
+        marginVertical: 10,
     },
     username: {
         fontSize: 22,
         fontWeight: 'bold',
+    },
+    followersText: {
+        fontSize: 16,
+        marginVertical: 5,
+    },
+    followButton: {
+        backgroundColor: '#1DA1F2',
+        borderRadius: 5,
+        paddingHorizontal: 20,
+        paddingVertical: 10,
+        marginBottom: 20,
     },
 });
