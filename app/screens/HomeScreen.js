@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, FlatList } from 'react-native';
+import { StyleSheet, View, FlatList } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { collection, onSnapshot, doc, getDoc } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
@@ -55,8 +55,6 @@ export default function HomeScreen({ navigation }) {
         }
     }, [posts]);
 
-    const currentUser = auth.currentUser;
-
     return (
         <View style={styles.container}>
             <FlatList
@@ -69,7 +67,8 @@ export default function HomeScreen({ navigation }) {
                         name={users[item.userId]?.username || "Unknown User"}
                         profileImageSource={{ uri: users[item.userId]?.uri || '' }}
                         caption={item.caption}
-                        postImageSource={{ uri: item.mediaUrl }}
+                        mediaUrl={item.mediaUrl}  // Ensure mediaUrl is passed
+                        mediaType={item.mediaType} // Ensure mediaType is passed
                         initialLikes={item.likes?.length || 0}
                         userLiked={item.likes?.includes(auth.currentUser?.uid) || false}
                         timestamp={item.timestamp.toDate()}

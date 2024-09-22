@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { StyleSheet, View, TextInput, Button, Image, Alert, Text } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { StyleSheet, View, TextInput, Image, Alert, Text } from 'react-native';
 import { Video } from 'expo-av';
+import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system';
 import { uploadMedia, createPost, auth } from '../firebase/config';
 import colors from '../config/colors';
@@ -17,7 +17,7 @@ export default function CreatePostScreen({ navigation }) {
         try {
             const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
             if (permissionResult.granted === false) {
-                Alert.alert("You've refused to allow this app to access your photos!");
+                Alert.alert("You've refused to allow this app to access your media!");
                 return;
             }
 
@@ -29,13 +29,10 @@ export default function CreatePostScreen({ navigation }) {
 
             if (!result.canceled && result.assets && result.assets.length > 0) {
                 const selectedAsset = result.assets[0];
-                console.log("Selected Asset URI: ", selectedAsset.uri); // Debugging info
-
                 const fileInfo = await FileSystem.getInfoAsync(selectedAsset.uri);
-                console.log("File Info: ", fileInfo); // Debugging info
 
                 setMedia(selectedAsset);
-                setMediaType(selectedAsset.type);
+                setMediaType(selectedAsset.type);  // Store media type (image or video)
                 setFileSize(fileInfo.size);
             }
         } catch (error) {
@@ -61,12 +58,12 @@ export default function CreatePostScreen({ navigation }) {
         }
 
         try {
-            const mediaUrl = await uploadMedia(media.uri, user.uid, mediaType);
-            await createPost(user.uid, mediaUrl, caption, mediaType);
+            const mediaUrl = await uploadMedia(media.uri, user.uid, mediaType);  // Ensure media is uploaded
+            await createPost(user.uid, mediaUrl, caption, mediaType);  // Save mediaType along with mediaUrl
             Alert.alert('Post created successfully!');
             setMedia(null);
             setCaption('');
-            navigation.navigate('Home'); // Navigate to Home or wherever appropriate
+            navigation.navigate('Home');
         } catch (error) {
             console.error('Error creating post:', error);
             Alert.alert('Error creating post:', error.message);
@@ -105,6 +102,7 @@ export default function CreatePostScreen({ navigation }) {
         </View>
     );
 }
+
 
 const styles = StyleSheet.create({
     container: {

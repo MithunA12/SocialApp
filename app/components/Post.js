@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Video } from 'expo-av';
 import { doc, updateDoc, arrayUnion, arrayRemove, getDoc } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
 
-function Post({ postId, postImageSource, profileImageSource, name, caption, initialLikes, userLiked, timestamp }) {
+function Post({ postId, mediaUrl, mediaType, profileImageSource, name, caption, initialLikes, userLiked, timestamp }) {
     const [likes, setLikes] = useState(initialLikes);
     const [liked, setLiked] = useState(userLiked);
     const [comment, setComment] = useState('');
@@ -105,14 +106,23 @@ function Post({ postId, postImageSource, profileImageSource, name, caption, init
                 <Text style={styles.usernameText}>{name}</Text>
             </View>
             <View style={styles.innerContainer}>
-                {postImageSource && postImageSource.uri ? (
+                {mediaType.includes('image') && mediaUrl ? (
                     <Image
-                        style={styles.postImageStyle}
-                        source={{ uri: postImageSource.uri }}
+                        style={styles.postMediaStyle}
+                        source={{ uri: mediaUrl }}
                         resizeMode="cover"
                     />
+                ) : mediaType.includes('video') && mediaUrl ? (
+                    <Video
+                        style={styles.postMediaStyle}
+                        source={{ uri: mediaUrl }}
+                        resizeMode="cover"
+                        shouldPlay
+                        isLooping
+                        useNativeControls
+                    />
                 ) : (
-                    <Text style={styles.errorText}>Image not available</Text>
+                    <Text style={styles.errorText}>Media not available</Text>
                 )}
             </View>
             <Text style={styles.captionText}>{caption}</Text>
@@ -205,7 +215,7 @@ const styles = StyleSheet.create({
         height: '100%',
         borderRadius: 25,
     },
-    postImageStyle: {
+    postMediaStyle: {
         width: '100%',
         height: '100%',
         borderRadius: 10,
@@ -238,12 +248,12 @@ const styles = StyleSheet.create({
     commentUsername: {
         fontWeight: 'bold',
         color: 'black',
-        fontSize: 14, // Adjusted size for username
+        fontSize: 14,
     },
     commentText: {
         fontSize: 14,
         color: 'black',
-        marginTop: 2, // Remove margin if there's extra space
+        marginTop: 2,
     },
     commentContainer: {
         width: '90%',
