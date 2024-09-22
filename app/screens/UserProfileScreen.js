@@ -65,9 +65,10 @@ export default function UserProfileScreen({ route }) {
                         name={userData.username}
                         profileImageSource={{ uri: userData.uri }}
                         caption={item.caption}
-                        postImageSource={{ uri: item.mediaUrl }}
+                        mediaUrl={item.mediaUrl}
+                        mediaType={item.mediaType}
                         initialLikes={item.likes?.length || 0}
-                        userLiked={item.likes?.includes(auth.currentUser?.uid) || false}
+                        userLiked={Array.isArray(item.likes) && item.likes.includes(auth.currentUser?.uid)}
                         timestamp={item.timestamp.toDate()}
                     />
                 )}
