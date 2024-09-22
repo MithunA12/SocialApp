@@ -191,10 +191,11 @@ export default function ProfileScreen({ navigation }) {
                         name={username}
                         profileImageSource={profileImage}
                         caption={item.caption}
-                        postImageSource={{ uri: item.mediaUrl }}
+                        mediaUrl={item.mediaUrl}
+                        mediaType={item.mediaType}
                         initialLikes={item.likes?.length || 0}
                         userLiked={item.likes?.includes(auth.currentUser?.uid) || false}
-                        timestamp={item.timestamp?.toDate()} // Handle potential undefined timestamp
+                        timestamp={item.timestamp?.toDate()}
                         onDelete={() => handleDeletePost(item.id, item.mediaUrl)}
                     />
                 )}

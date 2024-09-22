@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
+import { Video } from 'expo-av';
 import { doc, updateDoc, arrayUnion, arrayRemove, getDoc } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
 
-function UserPost({ postId, postImageSource, profileImageSource, name, caption, initialLikes, userLiked, timestamp, onDelete }) {
+function UserPost({ postId, mediaUrl, mediaType, profileImageSource, name, caption, initialLikes, userLiked, timestamp, onDelete }) {
     const [likes, setLikes] = useState(initialLikes);
     const [liked, setLiked] = useState(userLiked);
     const [comment, setComment] = useState('');
@@ -105,14 +106,23 @@ function UserPost({ postId, postImageSource, profileImageSource, name, caption, 
                 <Text style={styles.usernameText}>{name}</Text>
             </View>
             <View style={styles.innerContainer}>
-                {postImageSource && postImageSource.uri ? (
+                {mediaType && mediaType.includes('image') && mediaUrl ? (
                     <Image
-                        style={styles.postImageStyle}
-                        source={{ uri: postImageSource.uri }}
+                        style={styles.postMediaStyle}
+                        source={{ uri: mediaUrl }}
                         resizeMode="cover"
                     />
+                ) : mediaType && mediaType.includes('video') && mediaUrl ? (
+                    <Video
+                        style={styles.postMediaStyle}
+                        source={{ uri: mediaUrl }}
+                        resizeMode="cover"
+                        shouldPlay
+                        isLooping
+                        useNativeControls
+                    />
                 ) : (
-                    <Text style={styles.errorText}>Image not available</Text>
+                    <Text style={styles.errorText}>Media not available</Text>
                 )}
             </View>
             <Text style={styles.captionText}>{caption}</Text>
@@ -208,7 +218,7 @@ const styles = StyleSheet.create({
         height: '100%',
         borderRadius: 25,
     },
-    postImageStyle: {
+    postMediaStyle: {
         width: '100%',
         height: '100%',
         borderRadius: 10,
