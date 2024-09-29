@@ -1,5 +1,16 @@
+// CreatePostScreen.js
+
 import React, { useState } from 'react';
-import { StyleSheet, View, TextInput, Image, Alert, Text } from 'react-native';
+import {
+    StyleSheet,
+    View,
+    TextInput,
+    Image,
+    Alert,
+    Text,
+    Linking,
+    Platform,
+} from 'react-native';
 import { Video } from 'expo-av';
 import * as ImagePicker from 'expo-image-picker';
 import * as FileSystem from 'expo-file-system';
@@ -15,9 +26,26 @@ export default function CreatePostScreen({ navigation }) {
 
     const pickMedia = async () => {
         try {
-            const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-            if (permissionResult.granted === false) {
-                Alert.alert("You've refused to allow this app to access your media!");
+            // Request media library permissions
+            const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+            if (status !== 'granted') {
+                Alert.alert(
+                    'Permission Denied',
+                    'This app requires access to your photo library to select photos and videos. Please enable permissions in settings.',
+                    [
+                        { text: 'Cancel', style: 'cancel' },
+                        {
+                            text: 'Open Settings',
+                            onPress: () => {
+                                if (Platform.OS === 'ios') {
+                                    Linking.openURL('app-settings:');
+                                } else {
+                                    Linking.openSettings();
+                                }
+                            },
+                        },
+                    ]
+                );
                 return;
             }
 
@@ -32,11 +60,12 @@ export default function CreatePostScreen({ navigation }) {
                 const fileInfo = await FileSystem.getInfoAsync(selectedAsset.uri);
 
                 setMedia(selectedAsset);
-                setMediaType(selectedAsset.type);  // Store media type (image or video)
+                setMediaType(selectedAsset.type); // Store media type (image or video)
                 setFileSize(fileInfo.size);
             }
         } catch (error) {
-            console.error("Error picking media: ", error);
+            console.error('Error picking media: ', error);
+            Alert.alert('Error', 'An error occurred while picking the media.');
         }
     };
 
@@ -52,28 +81,36 @@ export default function CreatePostScreen({ navigation }) {
             return;
         }
 
-        if (fileSize > 10485760) { // 10 MB
+        if (fileSize > 10485760) {
+            // 10 MB
             Alert.alert('Error', 'The file size exceeds the 10 MB limit.');
             return;
         }
 
         try {
-            const mediaUrl = await uploadMedia(media.uri, user.uid, mediaType);  // Ensure media is uploaded
-            await createPost(user.uid, mediaUrl, caption, mediaType);  // Save mediaType along with mediaUrl
-            Alert.alert('Post created successfully!');
+            const mediaUrl = await uploadMedia(media.uri, user.uid, mediaType); // Ensure media is uploaded
+            await createPost(user.uid, mediaUrl, caption, mediaType); // Save mediaType along with mediaUrl
+            Alert.alert('Success', 'Post created successfully!');
             setMedia(null);
             setCaption('');
             navigation.navigate('Home');
         } catch (error) {
             console.error('Error creating post:', error);
-            Alert.alert('Error creating post:', error.message);
+            Alert.alert('Error', 'An error occurred while creating the post.');
         }
     };
 
     return (
         <View style={styles.container}>
-            <IconTextButton title="Pick an Image/Video" onPress={pickMedia} name={"image"} size={30} width={215} color="black"
-                backgroundColor={colors.dark.onBackground} />
+            <IconTextButton
+                title="Pick an Image/Video"
+                onPress={pickMedia}
+                name={'image'}
+                size={30}
+                width={215}
+                color="black"
+                backgroundColor={colors.dark.onBackground}
+            />
             {media && (
                 mediaType.includes('image') ? (
                     <Image source={{ uri: media.uri }} style={styles.mediaPreview} />
@@ -97,12 +134,18 @@ export default function CreatePostScreen({ navigation }) {
                 onChangeText={setCaption}
                 placeholderTextColor={colors.dark.inverseSurface}
             />
-            <IconTextButton title="Post" onPress={handleSubmit} name={"publish"} size={30} width={100} color="black"
-                backgroundColor={colors.dark.onBackground} />
+            <IconTextButton
+                title="Post"
+                onPress={handleSubmit}
+                name={'publish'}
+                size={30}
+                width={100}
+                color="black"
+                backgroundColor={colors.dark.onBackground}
+            />
         </View>
     );
 }
-
 
 const styles = StyleSheet.create({
     container: {
@@ -125,6 +168,7 @@ const styles = StyleSheet.create({
         marginBottom: 20,
         paddingHorizontal: 10,
         borderRadius: 10,
+        color: colors.dark.inverseSurface,
     },
     text: {
         fontSize: 22,
