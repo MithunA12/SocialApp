@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "SocialApp",
-    "slug": "SocialApp",
+    "name": "Worldview",
+    "slug": "Worldview",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -13,13 +13,26 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "This app requires access to the camera to capture photos and videos.",
+        "NSMicrophoneUsageDescription": "This app requires access to the microphone to record audio while capturing videos.",
+        "NSPhotoLibraryUsageDescription": "This app needs access to your photo library to select photos and videos.",
+        "NSPhotoLibraryAddUsageDescription": "This app needs permission to save photos and videos to your photo library."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#ffffff"
-      }
+      },
+      "permissions": [
+        "CAMERA",
+        "RECORD_AUDIO",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ]
     },
     "web": {
       "bundler": "metro",
