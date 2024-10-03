@@ -4,11 +4,11 @@
     "slug": "Worldview",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "app/assets/Worldview-Logo.png",
     "scheme": "myapp",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "image": "./app/assets/Worldview-Splash.png",
+      "image": "app/assets/Worldview-Splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#121318"
     },
