@@ -1,4 +1,5 @@
 // app.config.js
+console.log("app.config.js is now being used");
 export default {
     expo: {
         name: "Worldview",
@@ -34,7 +35,8 @@ export default {
                 "RECORD_AUDIO",
                 "READ_EXTERNAL_STORAGE",
                 "WRITE_EXTERNAL_STORAGE"
-            ]
+            ],
+            "package": "com.mithuna12.Worldview"
         },
         web: {
             bundler: "metro",
