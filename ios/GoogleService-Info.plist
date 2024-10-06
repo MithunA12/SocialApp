@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CLIENT_ID</key>
+	<string>1047083517639-668k6pblmuvr32pdqavmgeo75rv1547d.apps.googleusercontent.com</string>
+	<key>REVERSED_CLIENT_ID</key>
+	<string>com.googleusercontent.apps.1047083517639-668k6pblmuvr32pdqavmgeo75rv1547d</string>
+	<key>API_KEY</key>
+	<string>AIzaSyBYZ2L1Ice5j67_YHojIFBQ_r9dmtsyFDs</string>
+	<key>GCM_SENDER_ID</key>
+	<string>1047083517639</string>
+	<key>PLIST_VERSION</key>
+	<string>1</string>
+	<key>BUNDLE_ID</key>
+	<string>com.mithuna12.Worldview</string>
+	<key>PROJECT_ID</key>
+	<string>socialapp-d51d7</string>
+	<key>STORAGE_BUCKET</key>
+	<string>socialapp-d51d7.appspot.com</string>
+	<key>IS_ADS_ENABLED</key>
+	<false></false>
+	<key>IS_ANALYTICS_ENABLED</key>
+	<false></false>
+	<key>IS_APPINVITE_ENABLED</key>
+	<true></true>
+	<key>IS_GCM_ENABLED</key>
+	<true></true>
+	<key>IS_SIGNIN_ENABLED</key>
+	<true></true>
+	<key>GOOGLE_APP_ID</key>
+	<string>1:1047083517639:ios:a5b7ac2267c9651b2f60e2</string>
+</dict>
+</plist>
