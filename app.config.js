@@ -16,6 +16,7 @@ export default {
         },
         ios: {
             supportsTablet: true,
+            googleServicesFile: "ios/GoogleService-Info.plist",
             buildNumber: "1",
             infoPlist: {
                 NSCameraUsageDescription: "This app requires access to the camera to capture photos and videos.",
@@ -44,12 +45,17 @@ export default {
             favicon: "assets/images/favicon.png"
         },
         plugins: [
+            "@react-native-firebase/app",
+            "@react-native-firebase/auth",
+            // "@react-native-firebase/firestore",
+            // "@react-native-firebase/storage",
             "expo-router",
             [
                 "expo-build-properties",
                 {
                     ios: {
-                        useModularHeaders: true
+                        useModularHeaders: true,
+                        useFrameworks: "static"
                     },
                     android: {}
                 }
