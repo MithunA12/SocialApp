@@ -81,9 +81,9 @@ export default function CreatePostScreen({ navigation }) {
             return;
         }
 
-        if (fileSize > 10485760) {
-            // 10 MB
-            Alert.alert('Error', 'The file size exceeds the 10 MB limit.');
+        if (fileSize > 6485760) {
+            // 6 MB
+            Alert.alert('Error', 'The file size exceeds the 6 MB limit.');
             return;
         }
 

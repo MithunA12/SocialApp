@@ -21,8 +21,8 @@ export default {
             infoPlist: {
                 NSCameraUsageDescription: "This app requires access to the camera to capture photos and videos.",
                 NSMicrophoneUsageDescription: "This app requires access to the microphone to record audio while capturing videos.",
-                NSPhotoLibraryUsageDescription: "This app needs access to your photo library to select photos and videos.",
-                NSPhotoLibraryAddUsageDescription: "This app needs permission to save photos and videos to your photo library."
+                NSPhotoLibraryUsageDescription: "This app needs access to your photo library to select photos and videos. The selected photos and videos will be used to create the post and subsequently be shown to other users. ",
+                NSPhotoLibraryAddUsageDescription: "This app needs permission to save photos and videos to your photo library. The selected photos and videos will be used to create the post and subsequently be shown to other users. "
             },
             bundleIdentifier: "com.mithuna12.Worldview"
         },
