@@ -1,15 +1,18 @@
+// Post.js
 import React, { useState, useEffect } from 'react';
-import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button } from 'react-native';
+import { StyleSheet, Text, View, Image, TouchableOpacity, TextInput, Button, Alert } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { Video } from 'expo-av';
-import { doc, updateDoc, arrayUnion, arrayRemove, getDoc } from "firebase/firestore";
+import { doc, updateDoc, arrayUnion, arrayRemove, getDoc, setDoc } from "firebase/firestore";
 import { auth, db } from '../firebase/config';
 
-function Post({ postId, mediaUrl, mediaType, profileImageSource, name, caption, initialLikes, userLiked, timestamp }) {
+function Post({ postId, mediaUrl, mediaType, profileImageSource, name, caption, initialLikes, userLiked, timestamp, userId }) {
     const [likes, setLikes] = useState(initialLikes);
     const [liked, setLiked] = useState(userLiked);
     const [comment, setComment] = useState('');
     const [comments, setComments] = useState([]);
+    const currentUser = auth.currentUser;
+    const isOwnPost = currentUser && currentUser.uid === userId;
 
     useEffect(() => {
         fetchComments();
@@ -35,24 +38,20 @@ function Post({ postId, mediaUrl, mediaType, profileImageSource, name, caption, 
     };
 
     const handleLike = async () => {
-        const user = auth.currentUser;
-        if (!user) {
-            return;
-        }
+        if (!currentUser) return;
 
         const postRef = doc(db, "posts", postId);
-
         if (liked) {
             setLikes(likes - 1);
             setLiked(false);
             await updateDoc(postRef, {
-                likes: arrayRemove(user.uid)
+                likes: arrayRemove(currentUser.uid)
             });
         } else {
             setLikes(likes + 1);
             setLiked(true);
             await updateDoc(postRef, {
-                likes: arrayUnion(user.uid)
+                likes: arrayUnion(currentUser.uid)
             });
         }
     };
@@ -65,6 +64,8 @@ function Post({ postId, mediaUrl, mediaType, profileImageSource, name, caption, 
 
         try {
             const user = auth.currentUser;
+            if (!user) return;
+
             const newComment = {
                 comment,
                 user: user.uid,
@@ -83,7 +84,57 @@ function Post({ postId, mediaUrl, mediaType, profileImageSource, name, caption, 
             setComment('');
         } catch (error) {
             console.error('Error adding comment:', error);
-            alert('Error adding comment:', error.message);
+            alert(`Error adding comment: ${error.message}`);
+        }
+    };
+
+    const handleBlockUser = async () => {
+        if (!currentUser) return;
+
+        // Prevent blocking oneself
+        if (isOwnPost) {
+            Alert.alert('Error', 'You cannot block yourself.');
+            return;
+        }
+
+        // Check if the userId exists before proceeding
+        if (!userId) {
+            Alert.alert('Error', 'Unable to block user. User ID is undefined.');
+            return;
+        }
+
+        try {
+            const userRef = doc(db, "users", currentUser.uid);
+            await updateDoc(userRef, {
+                blockedUsers: arrayUnion(userId)  // Add the blocked user's ID
+            });
+            Alert.alert('User Blocked', `${name} has been blocked. You will no longer see their posts.`);
+        } catch (error) {
+            console.error('Error blocking user:', error);
+            Alert.alert('Error', 'Unable to block user.');
+        }
+    };
+
+    const handleReportContent = async () => {
+        if (!currentUser) return;
+
+        // Prevent reporting one's own content
+        if (isOwnPost) {
+            Alert.alert('Error', 'You cannot report your own content.');
+            return;
+        }
+
+        try {
+            const reportRef = doc(db, "reports", postId);
+            await setDoc(reportRef, {
+                reportedBy: currentUser.uid,
+                postId: postId,
+                timestamp: new Date()
+            });
+            Alert.alert('Content Reported', 'This content has been reported and will be reviewed.');
+        } catch (error) {
+            console.error('Error reporting content:', error);
+            Alert.alert('Error', 'Unable to report content.');
         }
     };
 
@@ -155,6 +206,13 @@ function Post({ postId, mediaUrl, mediaType, profileImageSource, name, caption, 
                 />
                 <Button title="Post" onPress={handleAddComment} />
             </View>
+            {/* Conditionally render action buttons if not the user's own post */}
+            {!isOwnPost && (
+                <View style={styles.actionButtons}>
+                    <Button title="Block User" onPress={handleBlockUser} color="red" />
+                    <Button title="Report Content" onPress={handleReportContent} color="orange" />
+                </View>
+            )}
         </View>
     );
 }
@@ -268,6 +326,12 @@ const styles = StyleSheet.create({
         flex: 1,
         padding: 10,
         color: 'white',
+    },
+    actionButtons: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        width: '80%',
+        marginTop: 10,
     },
 });
 

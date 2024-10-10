@@ -31,7 +31,7 @@ export default function CreatePostScreen({ navigation }) {
             if (status !== 'granted') {
                 Alert.alert(
                     'Permission Denied',
-                    'This app requires access to your photo library to select photos and videos. Please enable permissions in settings.',
+                    'This app requires access to your photo library to select photos and videos. The selected photos and videos will be used to create the post and subsequently be shown to other users. Please enable permissions in settings.',
                     [
                         { text: 'Cancel', style: 'cancel' },
                         {

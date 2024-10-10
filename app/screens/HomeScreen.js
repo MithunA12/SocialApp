@@ -1,3 +1,4 @@
+// HomeScreen.js
 import { StyleSheet, View, FlatList } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import { collection, onSnapshot, doc, getDoc } from "firebase/firestore";
@@ -8,6 +9,22 @@ import colors from '../config/colors';
 export default function HomeScreen({ navigation }) {
     const [posts, setPosts] = useState([]);
     const [users, setUsers] = useState({});
+    const [blockedUsers, setBlockedUsers] = useState([]);
+
+    useEffect(() => {
+        // Listen to the current user's blockedUsers
+        const user = auth.currentUser;
+        if (!user) return;
+
+        const userRef = doc(db, "users", user.uid);
+        const unsubscribeBlocked = onSnapshot(userRef, (docSnap) => {
+            if (docSnap.exists()) {
+                setBlockedUsers(docSnap.data().blockedUsers || []);
+            }
+        });
+
+        return () => unsubscribeBlocked();
+    }, []);
 
     useEffect(() => {
         // Fetch posts
@@ -41,6 +58,9 @@ export default function HomeScreen({ navigation }) {
             const usersData = {};
 
             for (const userId of uniqueUserIds) {
+                // Skip fetching data for blocked users
+                if (blockedUsers.includes(userId)) continue;
+
                 const userData = await fetchUserData(userId);
                 if (userData) {
                     usersData[userId] = userData;
@@ -53,13 +73,16 @@ export default function HomeScreen({ navigation }) {
         if (posts.length > 0) {
             loadUsersData();
         }
-    }, [posts]);
+    }, [posts, blockedUsers]);
+
+    // Filter out posts from blocked users
+    const filteredPosts = posts.filter(post => !blockedUsers.includes(post.userId));
 
     return (
         <View style={styles.container}>
             <FlatList
                 width='100%'
-                data={posts}
+                data={filteredPosts}
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
                     <Post
@@ -67,11 +90,12 @@ export default function HomeScreen({ navigation }) {
                         name={users[item.userId]?.username || "Unknown User"}
                         profileImageSource={{ uri: users[item.userId]?.uri || '' }}
                         caption={item.caption}
-                        mediaUrl={item.mediaUrl}  // Ensure mediaUrl is passed
-                        mediaType={item.mediaType} // Ensure mediaType is passed
+                        mediaUrl={item.mediaUrl}
+                        mediaType={item.mediaType}
                         initialLikes={item.likes?.length || 0}
                         userLiked={item.likes?.includes(auth.currentUser?.uid) || false}
                         timestamp={item.timestamp.toDate()}
+                        userId={item.userId} // Pass userId prop
                     />
                 )}
             />
